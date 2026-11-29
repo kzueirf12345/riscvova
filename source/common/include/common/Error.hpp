@@ -13,6 +13,10 @@ enum class Error {
     FileCloseFailed,
     ElfLoaderAlreadyStarted,
     ElfLoaderNotStarted,
+    GMemoryRangeInvalid,
+    GMemoryNotAllocated,
+    GMemoryOverlap,
+    GMemoryAllocationFailed,
 };
 
 [[nodiscard]] std::string_view 

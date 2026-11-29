@@ -30,6 +30,7 @@ endif()
 add_subdirectory(source/common)
 add_subdirectory(source/arg_parser)
 add_subdirectory(source/elf_loader)
+add_subdirectory(source/g_memory)
 
 add_executable(${CMAKE_PROJECT_NAME}
     source/main.cpp

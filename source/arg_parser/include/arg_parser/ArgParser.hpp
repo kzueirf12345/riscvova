@@ -11,7 +11,7 @@ class ArgParser {
 public:
     struct Arguments {
         std::string elf_path;
-        std::string guest_arguments;
+        std::string g_arguments;
     };
 
     static std::expected<Arguments, std::string_view> parse(int argc, const char* const argv[]);

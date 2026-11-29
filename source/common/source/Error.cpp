@@ -21,6 +21,14 @@ to_string(const Error error) noexcept {
         return "ELF loader is already started";
     case Error::ElfLoaderNotStarted:
         return "ELF loader is not started";
+    case Error::GMemoryRangeInvalid:
+        return "Invalid guest memory range";
+    case Error::GMemoryNotAllocated:
+        return "Guest memory range is not allocated";
+    case Error::GMemoryOverlap:
+        return "Guest memory range overlaps an existing allocation";
+    case Error::GMemoryAllocationFailed:
+        return "Could not allocate guest memory";
     }
 
     return "Unknown error";
