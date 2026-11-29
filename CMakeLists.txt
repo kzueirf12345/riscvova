@@ -29,8 +29,8 @@ endif()
 
 add_subdirectory(source/common)
 add_subdirectory(source/arg_parser)
-add_subdirectory(source/elf_loader)
 add_subdirectory(source/g_memory)
+add_subdirectory(source/elf_loader)
 
 add_executable(${CMAKE_PROJECT_NAME}
     source/main.cpp
@@ -41,4 +41,5 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
         common 
         arg_parser 
         elf_loader
+        g_memory
 )

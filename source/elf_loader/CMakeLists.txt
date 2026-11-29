@@ -5,7 +5,7 @@ add_library(elf_loader STATIC
     source/ElfLoader.cpp
 )
 
-target_link_libraries(elf_loader PUBLIC common PRIVATE PkgConfig::LibElf)
+target_link_libraries(elf_loader PUBLIC common PRIVATE g_memory PkgConfig::LibElf)
 
 set_target_properties(elf_loader PROPERTIES FOLDER "source")
 

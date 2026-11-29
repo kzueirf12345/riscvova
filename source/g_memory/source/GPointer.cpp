@@ -13,9 +13,9 @@ GMemory::GPointer::Read(const std::span<std::byte> destination) const
 }
 
 std::expected<void, error::Error>
-GMemory::GPointer::Write(const std::span<const std::byte> source) const
+GMemory::GPointer::WriteFrom(const std::size_t size, GMemoryReader& reader) const
 {
-    return memory_->Write(g_address_, source);
+    return memory_->WriteFrom(g_address_, size, reader);
 }
 
 } // namespace rvv::memory

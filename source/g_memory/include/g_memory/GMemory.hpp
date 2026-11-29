@@ -9,6 +9,7 @@
 
 #include <common/Config.hpp>
 #include <common/Error.hpp>
+#include <g_memory/GMemoryReader.hpp>
 
 namespace rvv::memory {
 
@@ -22,7 +23,7 @@ public:
         Read(std::span<std::byte> destination) const;
 
         [[nodiscard]] std::expected<void, error::Error>
-        Write(std::span<const std::byte> source) const;
+        WriteFrom(std::size_t size, GMemoryReader& reader) const;
 
     private:
         friend class GMemory;
@@ -54,7 +55,7 @@ private:
     Read(GAddress g_address, std::span<std::byte> destination) const;
 
     [[nodiscard]] std::expected<void, error::Error>
-    Write(GAddress g_address, std::span<const std::byte> source);
+    WriteFrom(GAddress g_address, std::size_t size, GMemoryReader& reader);
 
 private:
 

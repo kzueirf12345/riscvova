@@ -5,6 +5,7 @@
 #include <arg_parser/ArgParser.hpp>
 #include <common/Error.hpp>
 #include <elf_loader/ElfLoader.hpp>
+#include <g_memory/GMemory.hpp>
 
 int main(const int argc, char** const argv) {
     const char* const program = argc > 0 ? argv[0] : "riscvova";
@@ -32,10 +33,11 @@ int main(const int argc, char** const argv) {
         return EXIT_FAILURE;
     }
 
-    const auto image = loader.Load();
-    if (!image)
+    rvv::memory::GMemory g_memory;
+    const auto g_entry_exp = loader.Load(g_memory);
+    if (!g_entry_exp)
     {
-        std::cerr << arg.elf_path << ": " << rvv::error::to_string(image.error()) << '\n';
+        std::cerr << arg.elf_path << ": " << rvv::error::to_string(g_entry_exp.error()) << '\n';
         return EXIT_FAILURE;
     }
 
@@ -46,6 +48,6 @@ int main(const int argc, char** const argv) {
         return EXIT_FAILURE;
     }
 
-    // TODO: Copy the PT_LOAD bytes into guest memory and zero-fill each segment's tail.
+    // TODO: Start execution at *g_entry_exp.
     return EXIT_SUCCESS;
 }

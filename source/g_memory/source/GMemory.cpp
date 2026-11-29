@@ -101,14 +101,14 @@ GMemory::Read(const GAddress g_address, const std::span<std::byte> destination) 
 }
 
 std::expected<void, error::Error>
-GMemory::Write(const GAddress g_address, const std::span<const std::byte> source)
+GMemory::WriteFrom(const GAddress g_address, const std::size_t size, GMemoryReader& reader)
 {
-    if (source.empty())
+    if (size == 0)
     {
         return {};
     }
 
-    auto region_it = FindAllocatedRange(g_address, source.size());
+    auto region_it = FindAllocatedRange(g_address, size);
     if (region_it == regions_.end())
     {
         return std::unexpected(error::Error::GMemoryNotAllocated);
@@ -116,20 +116,23 @@ GMemory::Write(const GAddress g_address, const std::span<const std::byte> source
 
     std::size_t copied = 0;
 
-    while (copied < source.size())
+    while (copied < size)
     {
         const auto& [g_region_start, region] = *region_it;
 
         const auto g_cursor = std::uint64_t{g_address} + copied;
         const auto offset = static_cast<std::size_t>(g_cursor - g_region_start);
         const auto bytes = std::span{region.bytes.get(), region.size}.subspan(offset);
-        const auto remaining = source.subspan(copied);
-        const auto size = std::min(remaining.size(), bytes.size());
+        const auto chunk_size = std::min(size - copied, bytes.size());
 
-        std::ranges::copy(remaining.first(size), bytes.begin());
+        const auto read = reader.Read(bytes.first(chunk_size));
+        if (!read)
+        {
+            return std::unexpected(read.error());
+        }
 
         ++region_it;
-        copied += size;
+        copied += chunk_size;
     }
 
     return {};
