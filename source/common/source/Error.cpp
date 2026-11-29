@@ -29,6 +29,8 @@ to_string(const Error error) noexcept {
         return "Guest memory range overlaps an existing allocation";
     case Error::GMemoryAllocationFailed:
         return "Could not allocate guest memory";
+    case Error::GRegisterIndexInvalid:
+        return "Invalid guest register index";
     }
 
     return "Unknown error";

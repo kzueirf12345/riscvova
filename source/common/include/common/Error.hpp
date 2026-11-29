@@ -17,6 +17,7 @@ enum class Error {
     GMemoryNotAllocated,
     GMemoryOverlap,
     GMemoryAllocationFailed,
+    GRegisterIndexInvalid,
 };
 
 [[nodiscard]] std::string_view 

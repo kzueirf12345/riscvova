@@ -1,6 +1,7 @@
 add_library(g_memory STATIC
     source/GMemory.cpp
     source/GPointer.cpp
+    source/GRegisters.cpp
 )
 
 set_target_properties(g_memory PROPERTIES FOLDER "source")
