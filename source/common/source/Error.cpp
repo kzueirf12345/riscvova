@@ -13,6 +13,14 @@ to_string(const Error error) noexcept {
         return "Unsupported instruction";
     case Error::ElfLibraryInitializationFailed:
         return "Could not initialize libelf";
+    case Error::FileReadFailed:
+        return "Could not read the file";
+    case Error::FileCloseFailed:
+        return "Could not close the file";
+    case Error::ElfLoaderAlreadyStarted:
+        return "ELF loader is already started";
+    case Error::ElfLoaderNotStarted:
+        return "ELF loader is not started";
     }
 
     return "Unknown error";

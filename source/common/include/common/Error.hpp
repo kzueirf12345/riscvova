@@ -9,6 +9,10 @@ enum class Error {
     InvalidElf,
     UnsupportedInstruction,
     ElfLibraryInitializationFailed,
+    FileReadFailed,
+    FileCloseFailed,
+    ElfLoaderAlreadyStarted,
+    ElfLoaderNotStarted,
 };
 
 [[nodiscard]] std::string_view 

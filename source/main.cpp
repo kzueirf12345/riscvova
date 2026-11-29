@@ -24,12 +24,28 @@ int main(const int argc, char** const argv) {
     }
     const auto& arg = args_exp.value();
 
-    const auto header = rvv::elf::loadHeader(arg.elf_path);
-    if (!header)
+    rvv::elf::ElfLoader loader;
+    const auto started = loader.Start(arg.elf_path);
+    if (!started)
     {
-        std::cerr << arg.elf_path << ": " << rvv::error::to_string(header.error()) << '\n';
+        std::cerr << arg.elf_path << ": " << rvv::error::to_string(started.error()) << '\n';
         return EXIT_FAILURE;
     }
 
+    const auto image = loader.Load();
+    if (!image)
+    {
+        std::cerr << arg.elf_path << ": " << rvv::error::to_string(image.error()) << '\n';
+        return EXIT_FAILURE;
+    }
+
+    const auto ended = loader.End();
+    if (!ended)
+    {
+        std::cerr << arg.elf_path << ": " << rvv::error::to_string(ended.error()) << '\n';
+        return EXIT_FAILURE;
+    }
+
+    // TODO: Copy the PT_LOAD bytes into guest memory and zero-fill each segment's tail.
     return EXIT_SUCCESS;
 }
