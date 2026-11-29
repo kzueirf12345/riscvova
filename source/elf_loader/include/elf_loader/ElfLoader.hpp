@@ -5,7 +5,6 @@
 #include <expected>
 #include <memory>
 #include <ranges>
-#include <span>
 #include <string>
 
 #include <common/Config.hpp>
@@ -31,11 +30,6 @@ public:
     End() noexcept;
 
 private:
-    [[nodiscard]] std::expected<Elf32_Ehdr, error::Error>
-    ParseEheader() const;
-    [[nodiscard]] std::expected<std::span<const Elf32_Phdr>, error::Error>
-    ParseProgramHeaders() const;
-
     [[nodiscard]] std::expected<void, error::Error>
     LoadSegments(memory::GMemory& g_memory, std::ranges::forward_range auto& load_segments) const;
     [[nodiscard]] std::expected<void, error::Error>
