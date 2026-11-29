@@ -5,7 +5,7 @@
 namespace rvv::cli {
 
 std::expected<ArgParser::Arguments, std::string_view>
-ArgParser::parse(int argc, const char* const argv[]) {
+ArgParser::parse(const int argc, const char* const* const argv) {
     if (argc < 2 || argv[1][0] == '\0') {
         return std::unexpected(std::string_view{"Missing ELF path"});
     }
@@ -20,7 +20,7 @@ ArgParser::parse(int argc, const char* const argv[]) {
     return result;
 }
 
-void ArgParser::printHelp(std::ostream& output, const char* program) {
+void ArgParser::printHelp(std::ostream& output, const char* const program) {
     output << "Usage: " << program << " <elf> [guest arguments...]\n"
            << "       " << program << " --help\n";
 }

@@ -2,7 +2,7 @@
 
 namespace rvv::error {
 
-std::string_view to_string(Error error) noexcept {
+std::string_view to_string(const Error error) noexcept {
     switch (error) {
     case Error::FileOpenFailed:
         return "Could not open the file";
