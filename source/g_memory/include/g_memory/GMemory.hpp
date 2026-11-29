@@ -4,8 +4,8 @@
 #include <cstdint>
 #include <expected>
 #include <map>
+#include <memory>
 #include <span>
-#include <vector>
 
 #include <common/Config.hpp>
 #include <common/Error.hpp>
@@ -56,7 +56,16 @@ private:
     [[nodiscard]] std::expected<void, error::Error>
     Write(GAddress g_address, std::span<const std::byte> source);
 
-    using Regions = std::map<GAddress, std::vector<std::byte>>;
+private:
+
+    struct Region {
+        explicit Region(std::size_t region_size);
+
+        const std::unique_ptr<std::byte[]> bytes;
+        const std::size_t size;
+    };
+
+    using Regions = std::map<GAddress, Region>;
 
     [[nodiscard]] Regions::const_iterator
     FindAllocatedRange(GAddress g_address, std::size_t size) const;
