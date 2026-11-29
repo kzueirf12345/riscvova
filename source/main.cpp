@@ -3,6 +3,8 @@
 #include <string_view>
 
 #include <arg_parser/ArgParser.hpp>
+#include <common/Error.hpp>
+#include <elf_loader/ElfLoader.hpp>
 
 int main(const int argc, char** const argv) {
     const char* const program = argc > 0 ? argv[0] : "riscvova";
@@ -22,5 +24,12 @@ int main(const int argc, char** const argv) {
     }
     const auto& arg = args_exp.value();
 
-    return EXIT_FAILURE;
+    const auto header = rvv::elf::loadHeader(arg.elf_path);
+    if (!header)
+    {
+        std::cerr << arg.elf_path << ": " << rvv::error::to_string(header.error()) << '\n';
+        return EXIT_FAILURE;
+    }
+
+    return EXIT_SUCCESS;
 }
