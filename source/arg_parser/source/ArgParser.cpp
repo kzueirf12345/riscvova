@@ -13,9 +13,9 @@ ArgParser::parse(const int argc, const char* const* const argv) {
     Arguments result{argv[1], {}};
     for (int i = 2; i < argc; ++i) {
         if (i > 2) {
-            result.guest_arguments += ' ';
+            result.g_arguments += ' ';
         }
-        result.guest_arguments += argv[i];
+        result.g_arguments += argv[i];
     }
     return result;
 }

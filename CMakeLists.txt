@@ -27,11 +27,23 @@ else()
     add_compile_options(-O2)
 endif()
 
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LibElf REQUIRED IMPORTED_TARGET libelf)
+
 add_subdirectory(source/common)
 add_subdirectory(source/arg_parser)
+add_subdirectory(source/g_memory)
+add_subdirectory(source/elf_parser)
+add_subdirectory(source/elf_loader)
 
 add_executable(${CMAKE_PROJECT_NAME}
     source/main.cpp
 )
 
-target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE common arg_parser)
+target_link_libraries(${CMAKE_PROJECT_NAME} 
+    PRIVATE 
+        common 
+        arg_parser 
+        elf_loader
+        g_memory
+)
