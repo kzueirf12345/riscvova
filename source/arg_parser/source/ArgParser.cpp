@@ -1,4 +1,3 @@
-/** Copyright (c) 2026, JSC Baikal Electronics. All rights reserved. */
 #include <arg_parser/ArgParser.hpp>
 
 #include <ostream>
