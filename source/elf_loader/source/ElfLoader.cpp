@@ -139,9 +139,10 @@ ElfLoader::End() noexcept
 }
 
 std::expected<void, error::Error>
-ElfLoader::LoadSegments(memory::GMemory& g_memory,
-                        std::ranges::forward_range auto& load_segments) const
-{
+ElfLoader::LoadSegments(
+    memory::GMemory& g_memory,
+    std::ranges::forward_range auto& load_segments
+) const {
     const auto first_segment_it = std::ranges::begin(load_segments);
     const auto end_segment_it = std::ranges::end(load_segments);
 
