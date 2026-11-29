@@ -12,7 +12,7 @@
 
 struct Elf;
 
-namespace rvv::memory {
+namespace rvv::gmemory {
 class GMemory;
 }
 
@@ -25,15 +25,15 @@ public:
     [[nodiscard]] std::expected<void, error::Error>
     Start(const std::string& path);
     [[nodiscard]] std::expected<config::GAddress, error::Error>
-    Load(memory::GMemory& g_memory) const;
+    Load(gmemory::GMemory& g_memory) const;
     [[nodiscard]] std::expected<void, error::Error>
     End() noexcept;
 
 private:
     [[nodiscard]] std::expected<void, error::Error>
-    LoadSegments(memory::GMemory& g_memory, std::ranges::forward_range auto& load_segments) const;
+    LoadSegments(gmemory::GMemory& g_memory, std::ranges::forward_range auto& load_segments) const;
     [[nodiscard]] std::expected<void, error::Error>
-    LoadSegment(memory::GMemory& g_memory, const Elf32_Phdr& segment) const;
+    LoadSegment(gmemory::GMemory& g_memory, const Elf32_Phdr& segment) const;
 
     struct CloseFile {
         void operator()(std::FILE* file) const noexcept;

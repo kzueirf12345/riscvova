@@ -11,7 +11,7 @@
 #include <common/Error.hpp>
 #include <g_memory/GMemoryReader.hpp>
 
-namespace rvv::memory {
+namespace rvv::gmemory {
 
 class GMemory {
 public:
@@ -76,4 +76,4 @@ private:
     Regions regions_;
 };
 
-} // namespace rvv::memory
+} // namespace rvv::gmemory

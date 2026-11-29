@@ -1,6 +1,6 @@
 #include <g_memory/GRegisters.hpp>
 
-namespace rvv::registers {
+namespace rvv::gmemory {
 
 std::expected<config::GRegisterValue, error::Error>
 GRegisters::Read(const std::size_t g_index) const noexcept
@@ -36,4 +36,4 @@ void GRegisters::SetPC(const config::GAddress g_pc) noexcept
     g_pc_ = g_pc;
 }
 
-} // namespace rvv::registers
+} // namespace rvv::gmemory

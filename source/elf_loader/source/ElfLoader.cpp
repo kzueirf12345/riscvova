@@ -24,7 +24,7 @@ FilterLoadSegments(const std::span<const Elf32_Phdr> program_headers)
     });
 }
 
-class FileReader final : public rvv::memory::GMemoryReader {
+class FileReader final : public rvv::gmemory::GMemoryReader {
 public:
     explicit FileReader(std::FILE* const file) noexcept
         : file_(file)
@@ -91,7 +91,7 @@ ElfLoader::Start(const std::string& path)
 }
 
 std::expected<config::GAddress, error::Error>
-ElfLoader::Load(memory::GMemory& g_memory) const
+ElfLoader::Load(gmemory::GMemory& g_memory) const
 {
     if (!elf_)
     {
@@ -140,7 +140,7 @@ ElfLoader::End() noexcept
 
 std::expected<void, error::Error>
 ElfLoader::LoadSegments(
-    memory::GMemory& g_memory,
+    gmemory::GMemory& g_memory,
     std::ranges::forward_range auto& load_segments
 ) const {
     const auto first_segment_it = std::ranges::begin(load_segments);
@@ -185,7 +185,7 @@ ElfLoader::LoadSegments(
 }
 
 std::expected<void, error::Error>
-ElfLoader::LoadSegment(memory::GMemory& g_memory, const Elf32_Phdr& segment) const
+ElfLoader::LoadSegment(gmemory::GMemory& g_memory, const Elf32_Phdr& segment) const
 {
     if (segment.p_memsz == 0)
     {

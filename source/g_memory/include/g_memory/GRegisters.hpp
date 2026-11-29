@@ -7,7 +7,7 @@
 #include <common/Config.hpp>
 #include <common/Error.hpp>
 
-namespace rvv::registers {
+namespace rvv::gmemory {
 
 class GRegisters {
 public:
@@ -25,4 +25,4 @@ private:
     config::GAddress g_pc_ = 0;
 };
 
-} // namespace rvv::registers
+} // namespace rvv::gmemory

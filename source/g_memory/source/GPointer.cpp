@@ -1,6 +1,6 @@
 #include <g_memory/GMemory.hpp>
 
-namespace rvv::memory {
+namespace rvv::gmemory {
 
 GMemory::GPointer::GPointer(GMemory* const memory, const GAddress g_address) noexcept
     : memory_(memory), g_address_(g_address)
@@ -18,4 +18,4 @@ GMemory::GPointer::WriteFrom(const std::size_t size, GMemoryReader& reader) cons
     return memory_->WriteFrom(g_address_, size, reader);
 }
 
-} // namespace rvv::memory
+} // namespace rvv::gmemory

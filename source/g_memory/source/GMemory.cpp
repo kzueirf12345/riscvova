@@ -4,7 +4,7 @@
 #include <iterator>
 #include <new>
 
-namespace rvv::memory {
+namespace rvv::gmemory {
 
 GMemory::Region::Region(const std::size_t region_size)
     : bytes(std::make_unique<std::byte[]>(region_size)), size(region_size)
@@ -176,4 +176,4 @@ GMemory::FindAllocatedRange(const GAddress g_address, const std::size_t size) co
     return first_region_it;
 }
 
-} // namespace rvv::memory
+} // namespace rvv::gmemory

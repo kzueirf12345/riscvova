@@ -13,7 +13,7 @@
 namespace {
 
 [[nodiscard]] std::expected<rvv::config::GAddress, rvv::error::Error>
-LoadElf(const std::string& path, rvv::memory::GMemory& g_memory);
+LoadElf(const std::string& path, rvv::gmemory::GMemory& g_memory);
 
 } // namespace
 
@@ -35,7 +35,7 @@ int main(const int argc, char** const argv) {
     }
     const auto& arg = args_exp.value();
 
-    rvv::memory::GMemory g_memory;
+    rvv::gmemory::GMemory g_memory;
     const auto g_entry_exp = LoadElf(arg.elf_path, g_memory);
     if (!g_entry_exp)
     {
@@ -50,7 +50,7 @@ int main(const int argc, char** const argv) {
 namespace {
 
 std::expected<rvv::config::GAddress, rvv::error::Error>
-LoadElf(const std::string& path, rvv::memory::GMemory& g_memory)
+LoadElf(const std::string& path, rvv::gmemory::GMemory& g_memory)
 {
     rvv::elf::ElfLoader loader;
     const auto started = loader.Start(path);

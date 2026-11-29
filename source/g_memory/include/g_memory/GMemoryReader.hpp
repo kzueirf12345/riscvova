@@ -6,7 +6,7 @@
 
 #include <common/Error.hpp>
 
-namespace rvv::memory {
+namespace rvv::gmemory {
 
 class GMemoryReader {
 public:
@@ -16,4 +16,4 @@ public:
     Read(std::span<std::byte> destination) = 0;
 };
 
-} // namespace rvv::memory
+} // namespace rvv::gmemory
