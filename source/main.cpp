@@ -1,5 +1,6 @@
 #include <cstdlib>
 #include <expected>
+#include <ios>
 #include <iostream>
 #include <string>
 #include <string_view>
@@ -9,6 +10,8 @@
 #include <common/Error.hpp>
 #include <elf_loader/ElfLoader.hpp>
 #include <g_memory/GMemory.hpp>
+#include <g_memory/GRegisters.hpp>
+#include <gpu/GPU.hpp>
 
 namespace {
 
@@ -43,7 +46,18 @@ int main(const int argc, char** const argv) {
         return EXIT_FAILURE;
     }
 
-    // TODO: Start execution at *g_entry_exp.
+    rvv::gmemory::GRegisters g_registers;
+    g_registers.SetPC(*g_entry_exp);
+
+    rvv::execution::GPU gpu(g_memory, g_registers);
+    const auto result = gpu.Run();
+    if (!result)
+    {
+        std::cerr << arg.elf_path << ": " << rvv::error::to_string(result.error())
+                  << " (PC 0x" << std::hex << g_registers.GetPC() << ")\n";
+        return EXIT_FAILURE;
+    }
+
     return EXIT_SUCCESS;
 }
 

@@ -31,6 +31,8 @@ to_string(const Error error) noexcept {
         return "Could not allocate guest memory";
     case Error::GRegisterIndexInvalid:
         return "Invalid guest register index";
+    case Error::GInstructionAddressInvalid:
+        return "Guest instruction address is not aligned";
     }
 
     return "Unknown error";

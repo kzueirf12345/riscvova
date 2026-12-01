@@ -33,6 +33,7 @@ pkg_check_modules(LibElf REQUIRED IMPORTED_TARGET libelf)
 add_subdirectory(source/common)
 add_subdirectory(source/arg_parser)
 add_subdirectory(source/g_memory)
+add_subdirectory(source/gpu)
 add_subdirectory(source/elf_parser)
 add_subdirectory(source/elf_loader)
 
@@ -45,5 +46,6 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
         common 
         arg_parser 
         elf_loader
+        gpu
         g_memory
 )
