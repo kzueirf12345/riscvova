@@ -1,5 +1,6 @@
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from enum import Enum, auto
 
 from .instruction import Instruction
 
@@ -34,9 +35,35 @@ class Reject:
 Node = Branch | Leaf | Linear | Reject
 
 
+class WalkEventKind(Enum):
+    ENTER = auto()
+    LEAVE = auto()
+
+
+@dataclass(frozen=True)
+class WalkEvent:
+    kind: WalkEventKind
+    node: Node
+    key: int | None  # The parent's case value. None for the root.
+
+
 class DecisionTree:
     def __init__(self, instructions: Sequence[Instruction]) -> None:
         self._root = self._build_node(instructions)
+
+    def __iter__(self) -> Iterator[WalkEvent]:
+        return self.walk()
+
+    def walk(self) -> Iterator[WalkEvent]:
+        yield from self._walk_node(self._root, None)
+
+    @classmethod
+    def _walk_node(cls, node: Node, key: int | None) -> Iterator[WalkEvent]:
+        yield WalkEvent(WalkEventKind.ENTER, node, key)
+        if isinstance(node, Branch):
+            for child_key, child in node.children.items():
+                yield from cls._walk_node(child, child_key)
+        yield WalkEvent(WalkEventKind.LEAVE, node, key)
 
     @classmethod
     def _build_node(cls, instructions: Sequence[Instruction]) -> Node:
