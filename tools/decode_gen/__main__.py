@@ -3,6 +3,7 @@ from pathlib import Path
 
 from .instruction import Instruction
 from .parser import InstructionParser
+from .validator import InstructionValidator
 
 
 def main() -> None:
@@ -16,6 +17,7 @@ def main() -> None:
             Instruction.from_encoding(name, definition["encoding"], definition["format"])
             for name, definition in definitions.items()
         ]
+        InstructionValidator.validate(instructions)
     except (OSError, ValueError) as error:
         cli.error(f"{args.input}: {error}")
 
