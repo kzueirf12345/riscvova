@@ -23,7 +23,7 @@ def main() -> None:
     except (OSError, ValueError) as error:
         cli.error(f"{args.input}: {error}")
 
-    print(f"Loaded {len(instructions)} instructions from {args.input}")
+    print(f"Successfully end decode_gen")
 
 
 if __name__ == "__main__":
