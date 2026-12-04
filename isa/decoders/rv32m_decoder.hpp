@@ -22,14 +22,14 @@ enum class InstructionId : std::uint32_t {
 using Encoding = rvv::isa::Encoding<InstructionId>;
 
 inline constexpr std::array<Encoding, 8> ENCODINGS{
-    Encoding{InstructionId::MUL, 0xfe00707fu, 0x02000033u},
-    Encoding{InstructionId::MULH, 0xfe00707fu, 0x02001033u},
-    Encoding{InstructionId::MULHSU, 0xfe00707fu, 0x02002033u},
-    Encoding{InstructionId::MULHU, 0xfe00707fu, 0x02003033u},
-    Encoding{InstructionId::DIV, 0xfe00707fu, 0x02004033u},
-    Encoding{InstructionId::DIVU, 0xfe00707fu, 0x02005033u},
-    Encoding{InstructionId::REM, 0xfe00707fu, 0x02006033u},
-    Encoding{InstructionId::REMU, 0xfe00707fu, 0x02007033u},
+    Encoding{InstructionId::MUL, 0xfe00707fu, 0x02000033u, InstructionFormat::R},
+    Encoding{InstructionId::MULH, 0xfe00707fu, 0x02001033u, InstructionFormat::R},
+    Encoding{InstructionId::MULHSU, 0xfe00707fu, 0x02002033u, InstructionFormat::R},
+    Encoding{InstructionId::MULHU, 0xfe00707fu, 0x02003033u, InstructionFormat::R},
+    Encoding{InstructionId::DIV, 0xfe00707fu, 0x02004033u, InstructionFormat::R},
+    Encoding{InstructionId::DIVU, 0xfe00707fu, 0x02005033u, InstructionFormat::R},
+    Encoding{InstructionId::REM, 0xfe00707fu, 0x02006033u, InstructionFormat::R},
+    Encoding{InstructionId::REMU, 0xfe00707fu, 0x02007033u, InstructionFormat::R},
 };
 
 [[nodiscard]] constexpr std::optional<InstructionId> Decode(

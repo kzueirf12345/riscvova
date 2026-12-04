@@ -20,12 +20,12 @@ enum class InstructionId : std::uint32_t {
 using Encoding = rvv::isa::Encoding<InstructionId>;
 
 inline constexpr std::array<Encoding, 6> ENCODINGS{
-    Encoding{InstructionId::CSRRW, 0x0000707fu, 0x00001073u},
-    Encoding{InstructionId::CSRRS, 0x0000707fu, 0x00002073u},
-    Encoding{InstructionId::CSRRC, 0x0000707fu, 0x00003073u},
-    Encoding{InstructionId::CSRRWI, 0x0000707fu, 0x00005073u},
-    Encoding{InstructionId::CSRRSI, 0x0000707fu, 0x00006073u},
-    Encoding{InstructionId::CSRRCI, 0x0000707fu, 0x00007073u},
+    Encoding{InstructionId::CSRRW, 0x0000707fu, 0x00001073u, InstructionFormat::I},
+    Encoding{InstructionId::CSRRS, 0x0000707fu, 0x00002073u, InstructionFormat::I},
+    Encoding{InstructionId::CSRRC, 0x0000707fu, 0x00003073u, InstructionFormat::I},
+    Encoding{InstructionId::CSRRWI, 0x0000707fu, 0x00005073u, InstructionFormat::I},
+    Encoding{InstructionId::CSRRSI, 0x0000707fu, 0x00006073u, InstructionFormat::I},
+    Encoding{InstructionId::CSRRCI, 0x0000707fu, 0x00007073u, InstructionFormat::I},
 };
 
 [[nodiscard]] constexpr std::optional<InstructionId> Decode(
