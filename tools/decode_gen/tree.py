@@ -49,24 +49,24 @@ class WalkEvent:
 
 class DecisionTree:
     def __init__(self, instructions: Sequence[Instruction]) -> None:
-        self._root = self._build_node(instructions)
+        self.__root__ = self.__build_node__(instructions)
 
     def __iter__(self) -> Iterator[WalkEvent]:
         return self.walk()
 
     def walk(self) -> Iterator[WalkEvent]:
-        yield from self._walk_node(self._root, None)
+        yield from self.__walk_node__(self.__root__, None)
 
     @classmethod
-    def _walk_node(cls, node: Node, key: int | None) -> Iterator[WalkEvent]:
+    def __walk_node__(cls, node: Node, key: int | None) -> Iterator[WalkEvent]:
         yield WalkEvent(WalkEventKind.ENTER, node, key)
         if isinstance(node, Branch):
             for child_key, child in node.children.items():
-                yield from cls._walk_node(child, child_key)
+                yield from cls.__walk_node__(child, child_key)
         yield WalkEvent(WalkEventKind.LEAVE, node, key)
 
     @classmethod
-    def _build_node(cls, instructions: Sequence[Instruction]) -> Node:
+    def __build_node__(cls, instructions: Sequence[Instruction]) -> Node:
         if not instructions:
             return Reject()
         if len(instructions) == 1:
@@ -85,7 +85,7 @@ class DecisionTree:
             return Linear(tuple(instructions))
 
         children = {
-            key: cls._build_node(group)
+            key: cls.__build_node__(group)
             for key, group in groups.items()
         }
         return Branch(mask=common_mask, children=children)

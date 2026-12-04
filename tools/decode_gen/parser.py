@@ -9,7 +9,7 @@ class InstructionDefinition(TypedDict):
     format: str
 
 
-def _validate_definition(name: str, definition: object) -> None:
+def __validate_definition__(name: str, definition: object) -> None:
     if not isinstance(definition, dict):
         raise ValueError(f"{name}: expected an instruction definition")
 
@@ -36,6 +36,6 @@ class InstructionParser:
         for name, definition in definitions.items():
             if not isinstance(name, str) or not name.strip():
                 raise ValueError(f"{name!r}: expected a non-empty instruction name")
-            _validate_definition(name, definition)
+            __validate_definition__(name, definition)
 
         return definitions
