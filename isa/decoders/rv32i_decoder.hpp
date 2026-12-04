@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include "decoder_common.hpp"
 
 namespace rvv::isa::decoder_rv32i {
 
@@ -50,11 +51,7 @@ enum class InstructionId : std::uint32_t {
     EBREAK = 39,
 };
 
-struct Encoding {
-    InstructionId id;
-    std::uint32_t mask;
-    std::uint32_t match;
-};
+using Encoding = rvv::isa::Encoding<InstructionId>;
 
 inline constexpr std::array<Encoding, 40> ENCODINGS{
     Encoding{InstructionId::LUI, 0x0000007fu, 0x00000037u},

@@ -19,16 +19,24 @@ def __identifier__(value: str) -> str:
 
 
 class CppCodeGenerator:
+    STANDARD_HEADERS = ("<array>", "<cstdint>", "<optional>")
+    COMMON_HEADER = "decoder_common.hpp"
+
     @classmethod
     def emit(
-        cls, extension: str, instructions: Sequence[Instruction], tree: DecisionTree
+        cls,
+        extension: str,
+        instructions: Sequence[Instruction],
+        tree: DecisionTree,
+        *,
+        common_header: str = COMMON_HEADER,
     ) -> str:
         namespace = f"rvv::isa::decoder_{__identifier__(extension.lower())}"
         instruction_ids = cls.__make_instruction_ids__(instructions)
 
         header_writer = CppHeaderWriter(namespace)
         sections = (
-            header_writer.start(),
+            header_writer.start(*cls.STANDARD_HEADERS, f'"{common_header}"'),
             CppInstructionIdWriter.write(instruction_ids.values()),
             CppEncodingWriter.write(instruction_ids),
             CppDecodeWriter(instruction_ids).write(tree),

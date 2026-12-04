@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include "decoder_common.hpp"
 
 namespace rvv::isa::decoder_rv32f {
 
@@ -36,11 +37,7 @@ enum class InstructionId : std::uint32_t {
     FMV_W_X = 25,
 };
 
-struct Encoding {
-    InstructionId id;
-    std::uint32_t mask;
-    std::uint32_t match;
-};
+using Encoding = rvv::isa::Encoding<InstructionId>;
 
 inline constexpr std::array<Encoding, 26> ENCODINGS{
     Encoding{InstructionId::FLW, 0x0000707fu, 0x00002007u},

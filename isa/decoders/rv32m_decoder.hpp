@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include "decoder_common.hpp"
 
 namespace rvv::isa::decoder_rv32m {
 
@@ -18,11 +19,7 @@ enum class InstructionId : std::uint32_t {
     REMU = 7,
 };
 
-struct Encoding {
-    InstructionId id;
-    std::uint32_t mask;
-    std::uint32_t match;
-};
+using Encoding = rvv::isa::Encoding<InstructionId>;
 
 inline constexpr std::array<Encoding, 8> ENCODINGS{
     Encoding{InstructionId::MUL, 0xfe00707fu, 0x02000033u},

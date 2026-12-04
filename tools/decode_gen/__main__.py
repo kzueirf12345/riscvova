@@ -9,23 +9,32 @@ from .tree import DecisionTree
 from .validator import InstructionValidator
 
 
+def __generate_decoder__(input_path: Path, common_header: str) -> str:
+    definitions = InstructionParser.parse(input_path)
+    instructions = [
+        Instruction.from_encoding(name, definition["encoding"], definition["format"])
+        for name, definition in definitions.items()
+    ]
+    InstructionValidator.validate(instructions)
+    tree = DecisionTree(instructions)
+    extension = input_path.stem.removesuffix(".cfg")
+    return CppCodeGenerator.emit(extension, instructions, tree, common_header=common_header)
+
+
 def main() -> None:
     cli = argparse.ArgumentParser(description="Generate a C++ decoder from an ISA YAML file")
     cli.add_argument("input", type=Path, help="path to an ISA YAML file")
+    cli.add_argument(
+        "--common-header",
+        default=CppCodeGenerator.COMMON_HEADER,
+        metavar="PATH",
+        help="path to use in the common header include (default: %(default)s)",
+    )
     cli.add_argument("-o", "--output", type=Path, help="output header path (default: stdout)")
     args = cli.parse_args()
 
     try:
-        definitions = InstructionParser.parse(args.input)
-        instructions = [
-            Instruction.from_encoding(name, definition["encoding"], definition["format"])
-            for name, definition in definitions.items()
-        ]
-        InstructionValidator.validate(instructions)
-        tree = DecisionTree(instructions)
-
-        extension = args.input.stem.removesuffix(".cfg")
-        header = CppCodeGenerator.emit(extension, instructions, tree)
+        header = __generate_decoder__(args.input, args.common_header)
         if args.output is None:
             sys.stdout.write(header)
         else:
