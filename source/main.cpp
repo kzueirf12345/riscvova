@@ -1,24 +1,48 @@
 #include <cstdlib>
 #include <expected>
+#include <filesystem>
+#include <ios>
 #include <iostream>
 #include <string>
 #include <string_view>
+#include <system_error>
 
 #include <arg_parser/ArgParser.hpp>
 #include <common/Config.hpp>
 #include <common/Error.hpp>
+#include <common/ErrorHandling.hpp>
 #include <elf_loader/ElfLoader.hpp>
 #include <g_memory/GMemory.hpp>
+#include <g_memory/GRegisters.hpp>
+#include <gpu/GPU.hpp>
+#include <plugin_manager/PluginManager.hpp>
 
 namespace {
 
 [[nodiscard]] std::expected<rvv::config::GAddress, rvv::error::Error>
-LoadElf(const std::string& path, rvv::memory::GMemory& g_memory);
+LoadElf(const std::string& path, rvv::gmemory::GMemory& g_memory);
+
+[[nodiscard]] std::expected<std::filesystem::path, rvv::error::Error>
+ResolvePluginDirectory();
+
+[[nodiscard]] std::expected<void, rvv::error::Error>
+LoadPlugins(rvv::plugins::PluginManager& manager, const std::filesystem::path& directory);
 
 } // namespace
 
-int main(const int argc, char** const argv) {
-    const char* const program = argc > 0 ? argv[0] : "riscvova";
+#define RVV_MAIN_CHECK_(result, expression, ...)                                                    \
+    const auto result = (expression);                                                              \
+    if (!(result))                                                                                 \
+    {                                                                                              \
+        ::rvv::error::ReportFailure(#expression, (result).error());                                \
+        __VA_OPT__({ __VA_ARGS__ })                                                                \
+        return EXIT_FAILURE;                                                                       \
+    }
+
+int
+main(const int argc, char** const argv)
+{
+    const char* const program = argv[0];
 
     if (argc > 1 && std::string_view(argv[1]) == "--help")
     {
@@ -26,52 +50,85 @@ int main(const int argc, char** const argv) {
         return EXIT_SUCCESS;
     }
 
-    const auto args_exp = rvv::cli::ArgParser::parse(argc, argv);
-    if (!args_exp)
-    {
-        std::cerr << args_exp.error() << '\n';
+    RVV_MAIN_CHECK_(args_exp,
+        rvv::cli::ArgParser::parse(argc, argv),
         rvv::cli::ArgParser::printHelp(std::cerr, program);
-        return EXIT_FAILURE;
-    }
-    const auto& arg = args_exp.value();
+    );
+    const auto& g_argv = args_exp->g_argv;
+    const auto& elf_path = g_argv.front();
 
-    rvv::memory::GMemory g_memory;
-    const auto g_entry_exp = LoadElf(arg.elf_path, g_memory);
-    if (!g_entry_exp)
-    {
-        std::cerr << arg.elf_path << ": " << rvv::error::to_string(g_entry_exp.error()) << '\n';
-        return EXIT_FAILURE;
-    }
+    rvv::plugins::PluginManager plugins;
+    rvv::gmemory::GMemory g_memory;
+    RVV_MAIN_CHECK_(memory_initialized, g_memory.Init());
 
-    // TODO: Start execution at *g_entry_exp.
-    return EXIT_SUCCESS;
+    RVV_MAIN_CHECK_(g_entry_exp,
+        LoadElf(elf_path, g_memory),
+        std::cerr << "ELF: " << elf_path << '\n';
+    );
+
+    rvv::gmemory::GRegisters g_registers;
+    g_registers.SetPC(*g_entry_exp);
+
+    RVV_MAIN_CHECK_(plugin_dir,  ResolvePluginDirectory());
+    RVV_MAIN_CHECK_(loaded,      LoadPlugins(plugins, *plugin_dir));
+
+    rvv::execution::GPU gpu(g_memory, g_registers, *plugins.GetDecoder());
+    RVV_MAIN_CHECK_(prepared, gpu.Prepare(g_argv));
+
+    RVV_MAIN_CHECK_(result,
+        gpu.Run(),
+        std::cerr 
+            << "ELF: " << elf_path
+            << " (PC 0x" << std::hex << g_registers.GetPC() << ")"
+        << "\n";
+    );
+
+    return *result;
 }
+
+#undef RVV_MAIN_CHECK_
 
 namespace {
 
+std::expected<void, rvv::error::Error>
+LoadPlugins(rvv::plugins::PluginManager& manager, const std::filesystem::path& directory)
+{
+    RVV_RETURN_IF_ERROR(manager.StartLoading());
+    RVV_RETURN_IF_ERROR(manager.LoadDirectory(directory));
+    RVV_RETURN_IF_ERROR(manager.EndLoading());
+    return {};
+}
+
+std::expected<std::filesystem::path, rvv::error::Error>
+ResolvePluginDirectory()
+{
+    if (const char* const configured_dir = std::getenv("RISCVOVA_PLUGIN_DIR"))
+    {
+        return std::filesystem::path(configured_dir);
+    }
+
+    std::error_code error;
+    const auto executable = std::filesystem::read_symlink("/proc/self/exe", error);
+    if (error)
+    {
+        return rvv::error::ReportFailure(
+            "locate the interpreter executable", rvv::error::Error::ExecutablePathReadFailed, error.message()
+        );
+    }
+    return executable.parent_path() / "plugins";
+}
+
 std::expected<rvv::config::GAddress, rvv::error::Error>
-LoadElf(const std::string& path, rvv::memory::GMemory& g_memory)
+LoadElf(const std::string& path, rvv::gmemory::GMemory& g_memory)
 {
     rvv::elf::ElfLoader loader;
-    const auto started = loader.Start(path);
-    if (!started)
-    {
-        return std::unexpected(started.error());
-    }
+    RVV_RETURN_IF_ERROR(loader.Start(path));
 
-    const auto g_entry_exp = loader.Load(g_memory);
-    if (!g_entry_exp)
-    {
-        return std::unexpected(g_entry_exp.error());
-    }
+    RVV_ASSIGN_OR_RETURN(const auto g_entry, loader.Load(g_memory));
 
-    const auto ended = loader.End();
-    if (!ended)
-    {
-        return std::unexpected(ended.error());
-    }
+    RVV_RETURN_IF_ERROR(loader.End());
 
-    return *g_entry_exp;
+    return g_entry;
 }
 
 } // namespace

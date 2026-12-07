@@ -17,9 +17,32 @@ enum class Error {
     GMemoryNotAllocated,
     GMemoryOverlap,
     GMemoryAllocationFailed,
+    GRegisterIndexInvalid,
+    GInstructionAddressInvalid,
+    UnsupportedSystemCall,
+    MissingElfPath,
+    OutOfMemory,
+    PluginLimitExceeded,
+    PluginManagerAlreadyStarted,
+    PluginLoadingNotActive,
+    NoInstructionPlugins,
+    PluginPathInvalid,
+    PluginDirectoryScanFailed,
+    PluginLibraryOpenFailed,
+    PluginFactoryMissing,
+    PluginDecoderCreationFailed,
+    PluginEncodingsMissing,
+    PluginEncodingsOverlap,
+    ExecutablePathReadFailed,
+    GuestBreakpoint,
+    GMemoryStackReserved,
+    GuestStackArgumentsTooLarge,
+    UnsupportedCSR,
+    UnsupportedFloatRoundingMode,
+    HostFloatEnvironmentUnavailable,
 };
 
-[[nodiscard]] std::string_view 
+[[nodiscard]] std::string_view
 to_string(Error error) noexcept;
 
 } // namespace rvv::error

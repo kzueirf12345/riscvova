@@ -3,19 +3,22 @@
 #include <expected>
 #include <iosfwd>
 #include <string>
-#include <string_view>
+#include <vector>
+
+#include <common/Error.hpp>
 
 namespace rvv::cli {
 
 class ArgParser {
 public:
     struct Arguments {
-        std::string elf_path;
-        std::string g_arguments;
+        std::vector<std::string> g_argv;
     };
 
-    static std::expected<Arguments, std::string_view> parse(int argc, const char* const argv[]);
-    static void printHelp(std::ostream& output, const char* program);
+    static std::expected<Arguments, error::Error>
+    parse(int argc, const char* const argv[]);
+    static void
+    printHelp(std::ostream& output, const char* program);
 };
 
 } // namespace rvv::cli

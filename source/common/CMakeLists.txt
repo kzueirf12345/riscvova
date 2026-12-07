@@ -2,7 +2,7 @@ add_library(common STATIC
     source/Error.cpp
 )
 
-set_target_properties(common PROPERTIES FOLDER "source")
+set_target_properties(common PROPERTIES FOLDER "source" POSITION_INDEPENDENT_CODE ON)
 
 target_include_directories(common
     PUBLIC

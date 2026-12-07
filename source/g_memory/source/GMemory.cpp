@@ -1,14 +1,29 @@
 #include <g_memory/GMemory.hpp>
 
+#include <common/ErrorHandling.hpp>
+
 #include <algorithm>
 #include <iterator>
 #include <new>
 
-namespace rvv::memory {
+namespace rvv::gmemory {
 
 GMemory::Region::Region(const std::size_t region_size)
     : bytes(std::make_unique<std::byte[]>(region_size)), size(region_size)
 {
+}
+
+std::expected<void, error::Error>
+GMemory::Init()
+{
+    RVV_RETURN_IF_ERROR(AllocateRegion(GStack::G_BOTTOM, GStack::G_SIZE));
+    return {};
+}
+
+void
+GMemory::Release() noexcept
+{
+    regions_.clear();
 }
 
 std::expected<GMemory::GPointer, error::Error>
@@ -19,6 +34,18 @@ GMemory::Allocate(const GAddress g_address, const std::uint64_t size)
         return std::unexpected(error::Error::GMemoryRangeInvalid);
     }
 
+    const auto g_end = std::uint64_t{g_address} + size;
+    if (g_address < GStack::G_TOP && g_end > GStack::G_BOTTOM)
+    {
+        return std::unexpected(error::Error::GMemoryStackReserved);
+    }
+
+    return AllocateRegion(g_address, size);
+}
+
+std::expected<GMemory::GPointer, error::Error>
+GMemory::AllocateRegion(const GAddress g_address, const std::uint64_t size)
+{
     const auto g_end = std::uint64_t{g_address} + size;
     const auto next_region_it = regions_.lower_bound(g_address);
     if (next_region_it != regions_.end())
@@ -53,6 +80,11 @@ GMemory::Allocate(const GAddress g_address, const std::uint64_t size)
 std::expected<void, error::Error>
 GMemory::Deallocate(const GAddress g_address)
 {
+    if (g_address >= GStack::G_BOTTOM && g_address < GStack::G_TOP)
+    {
+        return std::unexpected(error::Error::GMemoryStackReserved);
+    }
+
     if (regions_.erase(g_address) == 0)
     {
         return std::unexpected(error::Error::GMemoryNotAllocated);
@@ -61,9 +93,16 @@ GMemory::Deallocate(const GAddress g_address)
     return {};
 }
 
-GMemory::GPointer GMemory::At(const GAddress g_address) noexcept
+GMemory::GPointer
+GMemory::At(const GAddress g_address) noexcept
 {
     return GPointer{this, g_address};
+}
+
+GMemory::GStack
+GMemory::GetStack() noexcept
+{
+    return GStack{*this};
 }
 
 std::expected<void, error::Error>
@@ -101,7 +140,7 @@ GMemory::Read(const GAddress g_address, const std::span<std::byte> destination) 
 }
 
 std::expected<void, error::Error>
-GMemory::WriteFrom(const GAddress g_address, const std::size_t size, GMemoryReader& reader)
+GMemory::WriteFrom(const GAddress g_address, const std::size_t size, IGMemoryReader& reader)
 {
     if (size == 0)
     {
@@ -125,11 +164,7 @@ GMemory::WriteFrom(const GAddress g_address, const std::size_t size, GMemoryRead
         const auto bytes = std::span{region.bytes.get(), region.size}.subspan(offset);
         const auto chunk_size = std::min(size - copied, bytes.size());
 
-        const auto read = reader.Read(bytes.first(chunk_size));
-        if (!read)
-        {
-            return std::unexpected(read.error());
-        }
+        RVV_RETURN_IF_ERROR(reader.Read(bytes.first(chunk_size)));
 
         ++region_it;
         copied += chunk_size;
@@ -176,4 +211,4 @@ GMemory::FindAllocatedRange(const GAddress g_address, const std::size_t size) co
     return first_region_it;
 }
 
-} // namespace rvv::memory
+} // namespace rvv::gmemory
