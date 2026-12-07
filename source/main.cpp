@@ -8,6 +8,7 @@
 #include <arg_parser/ArgParser.hpp>
 #include <common/Config.hpp>
 #include <common/Error.hpp>
+#include <common/ErrorHandling.hpp>
 #include <elf_loader/ElfLoader.hpp>
 #include <g_memory/GMemory.hpp>
 #include <g_memory/GRegisters.hpp>
@@ -20,7 +21,9 @@ LoadElf(const std::string& path, rvv::gmemory::GMemory& g_memory);
 
 } // namespace
 
-int main(const int argc, char** const argv) {
+int
+main(const int argc, char** const argv)
+{
     const char* const program = argc > 0 ? argv[0] : "riscvova";
 
     if (argc > 1 && std::string_view(argv[1]) == "--help")
@@ -32,7 +35,7 @@ int main(const int argc, char** const argv) {
     const auto args_exp = rvv::cli::ArgParser::parse(argc, argv);
     if (!args_exp)
     {
-        std::cerr << args_exp.error() << '\n';
+        std::cerr << rvv::error::to_string(args_exp.error()) << '\n';
         rvv::cli::ArgParser::printHelp(std::cerr, program);
         return EXIT_FAILURE;
     }
@@ -67,25 +70,13 @@ std::expected<rvv::config::GAddress, rvv::error::Error>
 LoadElf(const std::string& path, rvv::gmemory::GMemory& g_memory)
 {
     rvv::elf::ElfLoader loader;
-    const auto started = loader.Start(path);
-    if (!started)
-    {
-        return std::unexpected(started.error());
-    }
+    RVV_RETURN_IF_ERROR(loader.Start(path));
 
-    const auto g_entry_exp = loader.Load(g_memory);
-    if (!g_entry_exp)
-    {
-        return std::unexpected(g_entry_exp.error());
-    }
+    RVV_ASSIGN_OR_RETURN(const auto g_entry, loader.Load(g_memory));
 
-    const auto ended = loader.End();
-    if (!ended)
-    {
-        return std::unexpected(ended.error());
-    }
+    RVV_RETURN_IF_ERROR(loader.End());
 
-    return *g_entry_exp;
+    return g_entry;
 }
 
 } // namespace
