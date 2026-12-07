@@ -37,12 +37,47 @@ public:
         GAddress g_address_;
     };
 
+    class GStack {
+    public:
+        [[nodiscard]] GAddress
+        Bottom() const noexcept;
+
+        [[nodiscard]] GAddress
+        Top() const noexcept;
+
+        [[nodiscard]] std::expected<void, error::Error>
+        Read(GAddress g_address, std::span<std::byte> destination) const;
+
+        [[nodiscard]] std::expected<void, error::Error>
+        Write(GAddress g_address, std::span<const std::byte> source) const;
+
+    private:
+        friend class GMemory;
+
+        explicit GStack(GMemory& g_memory) noexcept;
+
+        [[nodiscard]] static bool
+        Contains(GAddress g_address, std::size_t size) noexcept;
+
+        static constexpr GAddress G_TOP = 0xfffffff0u;
+        static constexpr GAddress G_SIZE = 16u * 1024u * 1024u;
+        static constexpr GAddress G_BOTTOM = G_TOP - G_SIZE;
+
+        GMemory& g_memory_;
+    };
+
 public:
 
     GMemory() = default;
     GMemory(const GMemory&) = delete;
     GMemory&
     operator=(const GMemory&) = delete;
+
+    [[nodiscard]] std::expected<void, error::Error>
+    Init();
+
+    void
+    Release() noexcept;
 
     [[nodiscard]] std::expected<GPointer, error::Error>
     Allocate(GAddress g_address, std::uint64_t size);
@@ -53,7 +88,13 @@ public:
     [[nodiscard]] GPointer
     At(GAddress g_address) noexcept;
 
+    [[nodiscard]] GStack
+    GetStack() noexcept;
+
 private:
+
+    [[nodiscard]] std::expected<GPointer, error::Error>
+    AllocateRegion(GAddress g_address, std::uint64_t size);
 
     [[nodiscard]] std::expected<void, error::Error>
     Read(GAddress g_address, std::span<std::byte> destination) const;

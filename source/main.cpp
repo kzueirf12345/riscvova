@@ -58,6 +58,7 @@ main(const int argc, char** const argv)
 
     rvv::plugins::PluginManager plugins;
     rvv::gmemory::GMemory g_memory;
+    RVV_MAIN_CHECK_(memory_initialized, g_memory.Init());
 
     RVV_MAIN_CHECK_(g_entry_exp,
         LoadElf(arg.elf_path, g_memory),
@@ -66,6 +67,11 @@ main(const int argc, char** const argv)
 
     rvv::gmemory::GRegisters g_registers;
     g_registers.SetPC(*g_entry_exp);
+
+    const auto g_stack = g_memory.GetStack();
+    RVV_MAIN_CHECK_(stack_pointer_set,
+        g_registers.Write(rvv::config::G_STACK_POINTER_REGISTER_INDEX, g_stack.Top())
+    );
 
     RVV_MAIN_CHECK_(plugin_dir,  ResolvePluginDirectory());
     RVV_MAIN_CHECK_(loaded,      LoadPlugins(plugins, *plugin_dir));

@@ -35,6 +35,7 @@ enum class Error {
     PluginEncodingsOverlap,
     ExecutablePathReadFailed,
     GuestBreakpoint,
+    GMemoryStackReserved,
 };
 
 [[nodiscard]] std::string_view

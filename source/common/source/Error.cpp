@@ -68,6 +68,8 @@ to_string(const Error error) noexcept
         return "Could not read the interpreter executable path";
     case Error::GuestBreakpoint:
         return "Guest breakpoint";
+    case Error::GMemoryStackReserved:
+        return "Guest memory range is reserved for the stack";
     }
 
     return "Unknown error";

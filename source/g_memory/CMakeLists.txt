@@ -2,6 +2,7 @@ add_library(g_memory STATIC
     source/GMemory.cpp
     source/GPointer.cpp
     source/GRegisters.cpp
+    source/GStack.cpp
 )
 
 set_target_properties(g_memory PROPERTIES FOLDER "source" POSITION_INDEPENDENT_CODE ON)
