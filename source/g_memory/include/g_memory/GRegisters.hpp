@@ -17,8 +17,10 @@ public:
     [[nodiscard]] std::expected<void, error::Error>
     Write(std::size_t g_index, config::GRegisterValue g_value) noexcept;
 
-    [[nodiscard]] config::GAddress GetPC() const noexcept;
-    void SetPC(config::GAddress g_pc) noexcept;
+    [[nodiscard]] config::GAddress
+    GetPC() const noexcept;
+    void
+    SetPC(config::GAddress g_pc) noexcept;
 
 private:
     std::array<config::GRegisterValue, config::G_REGISTER_COUNT> g_values_{};

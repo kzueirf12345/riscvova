@@ -36,11 +36,13 @@ private:
     LoadSegment(gmemory::GMemory& g_memory, const Elf32_Phdr& segment) const;
 
     struct CloseFile {
-        void operator()(std::FILE* file) const noexcept;
+        void
+        operator()(std::FILE* file) const noexcept;
     };
 
     struct CloseElf {
-        void operator()(Elf* elf) const noexcept;
+        void
+        operator()(Elf* elf) const noexcept;
     };
 
 private:

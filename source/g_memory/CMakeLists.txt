@@ -4,7 +4,7 @@ add_library(g_memory STATIC
     source/GRegisters.cpp
 )
 
-set_target_properties(g_memory PROPERTIES FOLDER "source")
+set_target_properties(g_memory PROPERTIES FOLDER "source" POSITION_INDEPENDENT_CODE ON)
 
 target_link_libraries(g_memory PUBLIC common)
 

@@ -13,7 +13,7 @@ GMemory::GPointer::Read(const std::span<std::byte> destination) const
 }
 
 std::expected<void, error::Error>
-GMemory::GPointer::WriteFrom(const std::size_t size, GMemoryReader& reader) const
+GMemory::GPointer::WriteFrom(const std::size_t size, IGMemoryReader& reader) const
 {
     return memory_->WriteFrom(g_address_, size, reader);
 }

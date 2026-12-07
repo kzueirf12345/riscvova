@@ -1,5 +1,7 @@
 #include <g_memory/GMemory.hpp>
 
+#include <common/ErrorHandling.hpp>
+
 #include <algorithm>
 #include <iterator>
 #include <new>
@@ -61,7 +63,8 @@ GMemory::Deallocate(const GAddress g_address)
     return {};
 }
 
-GMemory::GPointer GMemory::At(const GAddress g_address) noexcept
+GMemory::GPointer
+GMemory::At(const GAddress g_address) noexcept
 {
     return GPointer{this, g_address};
 }
@@ -101,7 +104,7 @@ GMemory::Read(const GAddress g_address, const std::span<std::byte> destination) 
 }
 
 std::expected<void, error::Error>
-GMemory::WriteFrom(const GAddress g_address, const std::size_t size, GMemoryReader& reader)
+GMemory::WriteFrom(const GAddress g_address, const std::size_t size, IGMemoryReader& reader)
 {
     if (size == 0)
     {
@@ -125,11 +128,7 @@ GMemory::WriteFrom(const GAddress g_address, const std::size_t size, GMemoryRead
         const auto bytes = std::span{region.bytes.get(), region.size}.subspan(offset);
         const auto chunk_size = std::min(size - copied, bytes.size());
 
-        const auto read = reader.Read(bytes.first(chunk_size));
-        if (!read)
-        {
-            return std::unexpected(read.error());
-        }
+        RVV_RETURN_IF_ERROR(reader.Read(bytes.first(chunk_size)));
 
         ++region_it;
         copied += chunk_size;

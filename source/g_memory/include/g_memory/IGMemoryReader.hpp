@@ -8,9 +8,9 @@
 
 namespace rvv::gmemory {
 
-class GMemoryReader {
+class IGMemoryReader {
 public:
-    virtual ~GMemoryReader() = default;
+    virtual ~IGMemoryReader() = default;
 
     [[nodiscard]] virtual std::expected<void, error::Error>
     Read(std::span<std::byte> destination) = 0;

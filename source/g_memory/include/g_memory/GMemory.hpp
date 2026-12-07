@@ -9,7 +9,7 @@
 
 #include <common/Config.hpp>
 #include <common/Error.hpp>
-#include <g_memory/GMemoryReader.hpp>
+#include <g_memory/IGMemoryReader.hpp>
 
 namespace rvv::gmemory {
 
@@ -23,7 +23,7 @@ public:
         Read(std::span<std::byte> destination) const;
 
         [[nodiscard]] std::expected<void, error::Error>
-        WriteFrom(std::size_t size, GMemoryReader& reader) const;
+        WriteFrom(std::size_t size, IGMemoryReader& reader) const;
 
     private:
         friend class GMemory;
@@ -38,7 +38,8 @@ public:
 
     GMemory() = default;
     GMemory(const GMemory&) = delete;
-    GMemory& operator=(const GMemory&) = delete;
+    GMemory&
+    operator=(const GMemory&) = delete;
 
     [[nodiscard]] std::expected<GPointer, error::Error>
     Allocate(GAddress g_address, std::uint64_t size);
@@ -55,7 +56,7 @@ private:
     Read(GAddress g_address, std::span<std::byte> destination) const;
 
     [[nodiscard]] std::expected<void, error::Error>
-    WriteFrom(GAddress g_address, std::size_t size, GMemoryReader& reader);
+    WriteFrom(GAddress g_address, std::size_t size, IGMemoryReader& reader);
 
 private:
 

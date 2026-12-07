@@ -26,12 +26,14 @@ GRegisters::Write(const std::size_t g_index, const config::GRegisterValue g_valu
     return {};
 }
 
-config::GAddress GRegisters::GetPC() const noexcept
+config::GAddress
+GRegisters::GetPC() const noexcept
 {
     return g_pc_;
 }
 
-void GRegisters::SetPC(const config::GAddress g_pc) noexcept
+void
+GRegisters::SetPC(const config::GAddress g_pc) noexcept
 {
     g_pc_ = g_pc;
 }

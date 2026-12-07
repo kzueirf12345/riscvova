@@ -10,12 +10,13 @@
 #include <libelf.h>
 #include <sys/stat.h>
 
+#include <common/ErrorHandling.hpp>
 #include <elf_parser/ElfParser.hpp>
 #include <g_memory/GMemory.hpp>
 
 namespace {
 
-[[nodiscard]] auto 
+[[nodiscard]] auto
 FilterLoadSegments(const std::span<const Elf32_Phdr> program_headers)
 {
     // TODO: Handle other segment types
@@ -24,7 +25,7 @@ FilterLoadSegments(const std::span<const Elf32_Phdr> program_headers)
     });
 }
 
-class FileReader final : public rvv::gmemory::GMemoryReader {
+class FileReader final : public rvv::gmemory::IGMemoryReader {
 public:
     explicit FileReader(std::FILE* const file) noexcept
         : file_(file)
@@ -49,12 +50,14 @@ private:
 
 namespace rvv::elf {
 
-void ElfLoader::CloseFile::operator()(std::FILE* const file) const noexcept
+void
+ElfLoader::CloseFile::operator()(std::FILE* const file) const noexcept
 {
     static_cast<void>(std::fclose(file));
 }
 
-void ElfLoader::CloseElf::operator()(Elf* const elf) const noexcept
+void
+ElfLoader::CloseElf::operator()(Elf* const elf) const noexcept
 {
     static_cast<void>(elf_end(elf));
 }
@@ -98,31 +101,19 @@ ElfLoader::Load(gmemory::GMemory& g_memory) const
         return std::unexpected(error::Error::ElfLoaderNotStarted);
     }
 
-    const auto header = ElfParser::ParseEheader(*elf_);
-    if (!header)
-    {
-        return std::unexpected(header.error());
-    }
+    RVV_ASSIGN_OR_RETURN(const auto header, ElfParser::ParseEheader(*elf_));
 
-    const auto program_headers = ElfParser::ParseProgramHeaders(*elf_);
-    if (!program_headers)
-    {
-        return std::unexpected(program_headers.error());
-    }
+    RVV_ASSIGN_OR_RETURN(const auto program_headers, ElfParser::ParseProgramHeaders(*elf_));
 
-    auto load_segments = FilterLoadSegments(*program_headers);
+    auto load_segments = FilterLoadSegments(program_headers);
     if (load_segments.empty())
     {
         return std::unexpected(error::Error::InvalidElf);
     }
 
-    const auto loaded = LoadSegments(g_memory, load_segments);
-    if (!loaded)
-    {
-        return std::unexpected(loaded.error());
-    }
+    RVV_RETURN_IF_ERROR(LoadSegments(g_memory, load_segments));
 
-    return header->e_entry;
+    return header.e_entry;
 }
 
 std::expected<void, error::Error>
@@ -142,7 +133,8 @@ std::expected<void, error::Error>
 ElfLoader::LoadSegments(
     gmemory::GMemory& g_memory,
     std::ranges::forward_range auto& load_segments
-) const {
+) const
+{
     const auto first_segment_it = std::ranges::begin(load_segments);
     const auto end_segment_it = std::ranges::end(load_segments);
 
@@ -166,9 +158,7 @@ ElfLoader::LoadSegments(
 
     for (auto segment_it = first_segment_it; segment_it != end_segment_it; ++segment_it)
     {
-        const auto loaded = LoadSegment(g_memory, *segment_it);
-        if (!loaded)
-        {
+        RVV_RETURN_IF_ERROR(LoadSegment(g_memory, *segment_it),
             for (const auto& dealloc_segment : std::ranges::subrange(first_segment_it, segment_it))
             {
                 if (dealloc_segment.p_memsz != 0)
@@ -177,8 +167,7 @@ ElfLoader::LoadSegments(
                         g_memory.Deallocate(dealloc_segment.p_vaddr);
                 }
             }
-            return std::unexpected(loaded.error());
-        }
+        );
     }
 
     return {};
@@ -192,11 +181,7 @@ ElfLoader::LoadSegment(gmemory::GMemory& g_memory, const Elf32_Phdr& segment) co
         return {};
     }
 
-    const auto g_pointer = g_memory.Allocate(segment.p_vaddr, segment.p_memsz);
-    if (!g_pointer)
-    {
-        return std::unexpected(g_pointer.error());
-    }
+    RVV_ASSIGN_OR_RETURN(const auto g_pointer, g_memory.Allocate(segment.p_vaddr, segment.p_memsz));
 
     if (segment.p_filesz == 0)
     {
@@ -211,12 +196,9 @@ ElfLoader::LoadSegment(gmemory::GMemory& g_memory, const Elf32_Phdr& segment) co
     }
 
     FileReader reader(file);
-    const auto loaded = g_pointer->WriteFrom(segment.p_filesz, reader);
-    if (!loaded)
-    {
+    RVV_RETURN_IF_ERROR(g_pointer.WriteFrom(segment.p_filesz, reader),
         [[maybe_unused]] const auto dealloc_error = g_memory.Deallocate(segment.p_vaddr);
-        return std::unexpected(loaded.error());
-    }
+    );
 
     return {};
 }
