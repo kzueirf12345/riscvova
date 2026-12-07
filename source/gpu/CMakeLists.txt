@@ -8,11 +8,14 @@ target_include_directories(gpu_guest_context PUBLIC
 
 add_library(gpu STATIC
     source/GPU.cpp
+    source/system_calls/ISystemCall.cpp
+    source/system_calls/SystemCallHandler.cpp
+    source/system_calls/implementations/ExitSystemCall.cpp
 )
 
 set_target_properties(gpu PROPERTIES FOLDER "source")
 
-target_link_libraries(gpu PUBLIC common PRIVATE g_memory)
+target_link_libraries(gpu PUBLIC common isa PRIVATE g_memory gpu_guest_context)
 
 target_include_directories(gpu
     PUBLIC
