@@ -1,6 +1,8 @@
 from collections.abc import Mapping
 
 from ..instruction import Instruction
+from ..tree import DecisionTree
+from .decode_writer import CppDecodeWriter
 from .encoding_writer import CppEncodingWriter
 from .include_writer import CppIncludeWriter
 from .namespace_writer import CppNamespaceWriter
@@ -9,22 +11,25 @@ from .namespace_writer import CppNamespaceWriter
 class CppPluginWriter:
     HEADERS = (
         "array",
+        "new",
+        "optional",
+        "span",
         "isa/plugin/PluginApi.hpp",
-        "extension_tools/TableDecoder.hpp",
     )
 
     def __init__(self, namespace: str, executor_names: Mapping[Instruction, str]) -> None:
         self.__namespace__ = namespace
         self.__executor_names__ = executor_names
+        self.__decode_writer__ = CppDecodeWriter(executor_names)
         self.__include_writer__ = CppIncludeWriter(self.HEADERS)
         self.__plugin_namespace__ = CppNamespaceWriter(namespace)
         self.__local_namespace__ = CppNamespaceWriter()
 
-    def write(self) -> str:
+    def write(self, tree: DecisionTree) -> str:
         sections = (
             self.start(),
             CppEncodingWriter.write(self.__executor_names__.keys()),
-            self.__executor_table__(),
+            self.__decoder_class__(tree),
             self.end(),
         )
         return "\n\n".join(sections) + "\n"
@@ -50,10 +55,17 @@ class CppPluginWriter:
             f"isa::InstructionExecutor\nExecute_{name};" for name in self.__executor_names__.values()
         )
 
-    def __executor_table__(self) -> str:
+    def __decoder_class__(self, tree: DecisionTree) -> str:
         return "\n".join((
-            "constexpr std::array EXECUTORS{",
-            *(f"    &Execute_{name}," for name in self.__executor_names__.values()),
+            "class Decoder final : public isa::IPluginDecoder {",
+            "public:",
+            "    [[nodiscard]] std::span<const isa::Encoding>",
+            "    Encodings() const noexcept override",
+            "    {",
+            "        return ENCODINGS;",
+            "    }",
+            "",
+            self.__decode_writer__.write(tree),
             "};",
         ))
 
@@ -63,8 +75,6 @@ class CppPluginWriter:
             'extern "C" rvv::isa::IPluginDecoder*',
             "rvv_create_decoder_v1() noexcept",
             "{",
-            "    return rvv::extension_tools::CreateTableDecoder(",
-            f"        {namespace}::ENCODINGS, {namespace}::EXECUTORS",
-            "    );",
+            f"    return new (std::nothrow) {namespace}::Decoder;",
             "}",
         ))

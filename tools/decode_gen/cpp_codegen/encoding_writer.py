@@ -20,8 +20,9 @@ class CppEncodingWriter:
                 f"isa::InstructionFormat::{instruction.format}}},"
             )
 
+        array_type = "std::array" if entries else "std::array<isa::Encoding, 0>"
         return "\n".join((
-            "constexpr std::array ENCODINGS{",
+            f"constexpr {array_type} ENCODINGS{{",
             *entries,
             "};",
         ))

@@ -2,6 +2,7 @@ import re
 from collections.abc import Sequence
 
 from ..instruction import Instruction
+from ..tree import DecisionTree
 from .plugin_writer import CppPluginWriter
 
 
@@ -24,7 +25,7 @@ class CppCodeGenerator:
         namespace = f"rvv::extensions::{__identifier__(extension.lower())}"
         executor_names = cls.__make_executor_names__(instructions)
 
-        return CppPluginWriter(namespace, executor_names).write()
+        return CppPluginWriter(namespace, executor_names).write(DecisionTree(instructions))
 
     @staticmethod
     def __make_executor_names__(
