@@ -30,10 +30,19 @@ LoadPlugins(rvv::plugins::PluginManager& manager, const std::filesystem::path& d
 
 } // namespace
 
+#define RVV_MAIN_CHECK_(result, expression, ...)                                                    \
+    const auto result = (expression);                                                              \
+    if (!(result))                                                                                 \
+    {                                                                                              \
+        ::rvv::error::ReportFailure(#expression, (result).error());                                \
+        __VA_OPT__({ __VA_ARGS__ })                                                                \
+        return EXIT_FAILURE;                                                                       \
+    }
+
 int
 main(const int argc, char** const argv)
 {
-    const char* const program = argc > 0 ? argv[0] : "riscvova";
+    const char* const program = argv[0];
 
     if (argc > 1 && std::string_view(argv[1]) == "--help")
     {
@@ -41,50 +50,40 @@ main(const int argc, char** const argv)
         return EXIT_SUCCESS;
     }
 
-    const auto args_exp = rvv::cli::ArgParser::parse(argc, argv);
-    if (!args_exp)
-    {
-        std::cerr << rvv::error::to_string(args_exp.error()) << '\n';
+    RVV_MAIN_CHECK_(args_exp,
+        rvv::cli::ArgParser::parse(argc, argv),
         rvv::cli::ArgParser::printHelp(std::cerr, program);
-        return EXIT_FAILURE;
-    }
+    );
     const auto& arg = args_exp.value();
 
     rvv::plugins::PluginManager plugins;
     rvv::gmemory::GMemory g_memory;
-    const auto g_entry_exp = LoadElf(arg.elf_path, g_memory);
-    if (!g_entry_exp)
-    {
-        std::cerr << arg.elf_path << ": " << rvv::error::to_string(g_entry_exp.error()) << '\n';
-        return EXIT_FAILURE;
-    }
+
+    RVV_MAIN_CHECK_(g_entry_exp,
+        LoadElf(arg.elf_path, g_memory),
+        std::cerr << "ELF: " << arg.elf_path << '\n';
+    );
 
     rvv::gmemory::GRegisters g_registers;
     g_registers.SetPC(*g_entry_exp);
 
-    const auto plugin_dir = ResolvePluginDirectory();
-    if (!plugin_dir)
-    {
-        return EXIT_FAILURE;
-    }
-
-    const auto loaded = LoadPlugins(plugins, *plugin_dir);
-    if (!loaded)
-    {
-        return EXIT_FAILURE;
-    }
+    RVV_MAIN_CHECK_(plugin_dir,  ResolvePluginDirectory());
+    RVV_MAIN_CHECK_(loaded,      LoadPlugins(plugins, *plugin_dir));
 
     rvv::execution::GPU gpu(g_memory, g_registers, *plugins.GetDecoder());
-    const auto result = gpu.Run();
-    if (!result)
-    {
-        std::cerr << arg.elf_path << ": " << rvv::error::to_string(result.error())
-                  << " (PC 0x" << std::hex << g_registers.GetPC() << ")\n";
-        return EXIT_FAILURE;
-    }
+    
+    RVV_MAIN_CHECK_(result,
+        gpu.Run(),
+        std::cerr 
+            << "ELF: " << arg.elf_path
+            << " (PC 0x" << std::hex << g_registers.GetPC() << ")"
+        << "\n";
+    );
 
     return *result;
 }
+
+#undef RVV_MAIN_CHECK_
 
 namespace {
 
