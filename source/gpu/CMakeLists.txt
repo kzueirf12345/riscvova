@@ -1,3 +1,11 @@
+add_library(gpu_guest_context STATIC source/GuestContext.cpp)
+set_target_properties(gpu_guest_context PROPERTIES FOLDER "source" POSITION_INDEPENDENT_CODE ON)
+target_link_libraries(gpu_guest_context PUBLIC common PRIVATE g_memory)
+target_include_directories(gpu_guest_context PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+
 add_library(gpu STATIC
     source/GPU.cpp
 )

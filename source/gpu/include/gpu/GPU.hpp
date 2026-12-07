@@ -19,7 +19,7 @@ public:
     [[nodiscard]] std::expected<void, error::Error> Run();
 
 private:
-    [[nodiscard]] std::expected<config::GInstruction, error::Error>
+    [[nodiscard]] std::expected<config::InstructionRaw, error::Error>
     FetchInstruction(config::GAddress g_pc) const;
 
     gmemory::GMemory& g_memory_;

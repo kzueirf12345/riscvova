@@ -8,16 +8,16 @@
 
 namespace {
 
-[[nodiscard]] constexpr rvv::config::GInstruction InstructionFromLSB(
+[[nodiscard]] constexpr rvv::config::InstructionRaw InstructionFromLSB(
     const std::array<std::byte, rvv::config::G_INSTRUCTION_SIZE>& bytes
 ) noexcept
 {
-    rvv::config::GInstruction g_instruction = 0;
+    rvv::config::InstructionRaw g_instruction = 0;
     
     for (std::size_t byte_index = bytes.size(); byte_index > 0; --byte_index)
     {
         g_instruction = (g_instruction << 8)
-            | std::to_integer<rvv::config::GInstruction>(bytes[byte_index - 1]);
+            | std::to_integer<rvv::config::InstructionRaw>(bytes[byte_index - 1]);
     }
 
     return g_instruction;
@@ -44,7 +44,7 @@ std::expected<void, error::Error> GPU::Run()
     return {};
 }
 
-std::expected<config::GInstruction, error::Error>
+std::expected<config::InstructionRaw, error::Error>
 GPU::FetchInstruction(const config::GAddress g_pc) const
 {
     if (g_pc % config::G_INSTRUCTION_SIZE != 0)
