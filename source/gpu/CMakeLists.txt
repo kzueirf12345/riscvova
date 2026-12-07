@@ -12,6 +12,8 @@ add_library(gpu STATIC
     source/system_calls/ISystemCall.cpp
     source/system_calls/SystemCallHandler.cpp
     source/system_calls/implementations/ExitSystemCall.cpp
+    source/system_calls/implementations/ReadSystemCall.cpp
+    source/system_calls/implementations/WriteSystemCall.cpp
 )
 
 set_target_properties(gpu PROPERTIES FOLDER "source")

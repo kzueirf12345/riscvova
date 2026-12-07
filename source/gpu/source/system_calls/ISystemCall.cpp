@@ -1,5 +1,6 @@
 #include "ISystemCall.hpp"
 
+#include <common/ErrorHandling.hpp>
 #include <g_memory/GRegisters.hpp>
 
 namespace rvv::execution {
@@ -17,6 +18,15 @@ ISystemCall::ReadArgument(
     }
 
     return g_registers.Read(G_FIRST_ARGUMENT_REGISTER_INDEX + argument_index);
+}
+
+std::expected<SystemCallResult, error::Error>
+ISystemCall::WriteResult(gmemory::GRegisters& g_registers, const std::int32_t g_result)
+{
+    RVV_RETURN_IF_ERROR(g_registers.Write(
+        G_FIRST_ARGUMENT_REGISTER_INDEX, static_cast<config::GRegisterValue>(g_result)
+    ));
+    return SystemCallResult{};
 }
 
 } // namespace rvv::execution

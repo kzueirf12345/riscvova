@@ -1,6 +1,8 @@
 #include "SystemCallHandler.hpp"
 
 #include "implementations/ExitSystemCall.hpp"
+#include "implementations/ReadSystemCall.hpp"
+#include "implementations/WriteSystemCall.hpp"
 
 #include <common/ErrorHandling.hpp>
 #include <g_memory/GRegisters.hpp>
@@ -10,7 +12,9 @@ namespace rvv::execution {
 namespace {
 
 const ExitSystemCall EXIT_SYSTEM_CALL;
-constexpr const ISystemCall* SYSTEM_CALLS[] = {&EXIT_SYSTEM_CALL};
+const ReadSystemCall READ_SYSTEM_CALL;
+const WriteSystemCall WRITE_SYSTEM_CALL;
+constexpr const ISystemCall* SYSTEM_CALLS[] = {&READ_SYSTEM_CALL, &WRITE_SYSTEM_CALL, &EXIT_SYSTEM_CALL};
 
 } // namespace
 

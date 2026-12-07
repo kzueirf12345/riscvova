@@ -19,6 +19,9 @@ public:
 
     class GPointer {
     public:
+        [[nodiscard]] bool
+        IsMapped(std::size_t size) const noexcept;
+
         [[nodiscard]] std::expected<void, error::Error>
         Read(std::span<std::byte> destination) const;
 

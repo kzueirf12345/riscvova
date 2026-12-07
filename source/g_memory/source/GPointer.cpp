@@ -30,6 +30,12 @@ GMemory::GPointer::GPointer(GMemory* const memory, const GAddress g_address) noe
     : memory_(memory), g_address_(g_address)
 {}
 
+bool
+GMemory::GPointer::IsMapped(const std::size_t size) const noexcept
+{
+    return size == 0 || memory_->FindAllocatedRange(g_address_, size) != memory_->regions_.end();
+}
+
 std::expected<void, error::Error>
 GMemory::GPointer::Read(const std::span<std::byte> destination) const
 {
