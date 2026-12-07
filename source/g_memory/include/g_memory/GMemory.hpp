@@ -23,6 +23,9 @@ public:
         Read(std::span<std::byte> destination) const;
 
         [[nodiscard]] std::expected<void, error::Error>
+        Write(std::span<const std::byte> source) const;
+
+        [[nodiscard]] std::expected<void, error::Error>
         WriteFrom(std::size_t size, IGMemoryReader& reader) const;
 
     private:

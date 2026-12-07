@@ -2,11 +2,13 @@
 
 #include <cstddef>
 #include <expected>
+#include <span>
 
 #include <common/Config.hpp>
 #include <common/Error.hpp>
 
 namespace rvv::gmemory {
+class GMemory;
 class GRegisters;
 }
 
@@ -14,7 +16,7 @@ namespace rvv::execution {
 
 class GuestContext {
 public:
-    explicit GuestContext(gmemory::GRegisters& g_registers) noexcept;
+    GuestContext(gmemory::GRegisters& g_registers, gmemory::GMemory& g_memory) noexcept;
 
     [[nodiscard]] config::GAddress
     GetPC() const noexcept;
@@ -25,8 +27,15 @@ public:
     [[nodiscard]] std::expected<void, error::Error>
     WriteRegister(std::size_t g_index, config::GRegisterValue g_value) noexcept;
 
+    [[nodiscard]] std::expected<void, error::Error>
+    ReadMemory(config::GAddress g_address, std::span<std::byte> destination) const;
+
+    [[nodiscard]] std::expected<void, error::Error>
+    WriteMemory(config::GAddress g_address, std::span<const std::byte> source);
+
 private:
     gmemory::GRegisters& g_registers_;
+    gmemory::GMemory& g_memory_;
 };
 
 } // namespace rvv::execution
