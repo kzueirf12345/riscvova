@@ -11,3 +11,9 @@ foreach(extension IN ITEMS rv32i rv32m)
         CXX_VISIBILITY_PRESET hidden
     )
 endforeach()
+
+target_sources(rv32i_plugin PRIVATE
+    rv32i/arithmetic.cpp
+    rv32i/control_flow.cpp
+    rv32i/memory.cpp
+)

@@ -6,27 +6,25 @@
 namespace rvv::extensions::rv32i {
 
 isa::ExecutionResult
-Execute_ADD(const config::InstructionRaw raw, execution::GuestContext& guest)
+Execute_LUI(const config::InstructionRaw raw, execution::GuestContext& guest)
 {
     const extension_tools::GInstruction g_instruction(raw);
-    RVV_ASSIGN_OR_RETURN(const auto lhs, guest.ReadRegister(g_instruction.Rs1()));
-
-    RVV_ASSIGN_OR_RETURN(const auto rhs, guest.ReadRegister(g_instruction.Rs2()));
-
-    RVV_RETURN_IF_ERROR(guest.WriteRegister(g_instruction.Rd(), lhs + rhs));
-
+    RVV_RETURN_IF_ERROR(guest.WriteRegister(g_instruction.Rd(), g_instruction.ImmediateU()));
     return isa::ContinueAction{};
 }
 
 isa::ExecutionResult
-Execute_ADDI(const config::InstructionRaw raw, execution::GuestContext& guest)
+Execute_AUIPC(const config::InstructionRaw raw, execution::GuestContext& guest)
 {
     const extension_tools::GInstruction g_instruction(raw);
-    RVV_ASSIGN_OR_RETURN(const auto lhs, guest.ReadRegister(g_instruction.Rs1()));
+    const auto g_value = guest.GetPC() + g_instruction.ImmediateU();
+    RVV_RETURN_IF_ERROR(guest.WriteRegister(g_instruction.Rd(), g_value));
+    return isa::ContinueAction{};
+}
 
-    const auto rhs = static_cast<config::GRegisterValue>(g_instruction.ImmediateI());
-    RVV_RETURN_IF_ERROR(guest.WriteRegister(g_instruction.Rd(), lhs + rhs));
-
+isa::ExecutionResult
+Execute_FENCE(config::InstructionRaw, execution::GuestContext&)
+{
     return isa::ContinueAction{};
 }
 
@@ -34,6 +32,12 @@ isa::ExecutionResult
 Execute_ECALL(config::InstructionRaw, execution::GuestContext&)
 {
     return isa::SystemCallAction{};
+}
+
+isa::ExecutionResult
+Execute_EBREAK(config::InstructionRaw, execution::GuestContext&)
+{
+    return std::unexpected(error::Error::GuestBreakpoint);
 }
 
 } // namespace rvv::extensions::rv32i

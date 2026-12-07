@@ -7,24 +7,172 @@
 namespace rvv::extensions::rv32i {
 
 isa::InstructionExecutor
-Execute_ADD;
+Execute_LUI;
+isa::InstructionExecutor
+Execute_AUIPC;
+isa::InstructionExecutor
+Execute_JAL;
+isa::InstructionExecutor
+Execute_JALR;
+isa::InstructionExecutor
+Execute_BEQ;
+isa::InstructionExecutor
+Execute_BNE;
+isa::InstructionExecutor
+Execute_BLT;
+isa::InstructionExecutor
+Execute_BGE;
+isa::InstructionExecutor
+Execute_BLTU;
+isa::InstructionExecutor
+Execute_BGEU;
+isa::InstructionExecutor
+Execute_LB;
+isa::InstructionExecutor
+Execute_LH;
+isa::InstructionExecutor
+Execute_LW;
+isa::InstructionExecutor
+Execute_LBU;
+isa::InstructionExecutor
+Execute_LHU;
+isa::InstructionExecutor
+Execute_SB;
+isa::InstructionExecutor
+Execute_SH;
+isa::InstructionExecutor
+Execute_SW;
 isa::InstructionExecutor
 Execute_ADDI;
 isa::InstructionExecutor
+Execute_SLTI;
+isa::InstructionExecutor
+Execute_SLTIU;
+isa::InstructionExecutor
+Execute_XORI;
+isa::InstructionExecutor
+Execute_ORI;
+isa::InstructionExecutor
+Execute_ANDI;
+isa::InstructionExecutor
+Execute_SLLI;
+isa::InstructionExecutor
+Execute_SRLI;
+isa::InstructionExecutor
+Execute_SRAI;
+isa::InstructionExecutor
+Execute_ADD;
+isa::InstructionExecutor
+Execute_SUB;
+isa::InstructionExecutor
+Execute_SLL;
+isa::InstructionExecutor
+Execute_SLT;
+isa::InstructionExecutor
+Execute_SLTU;
+isa::InstructionExecutor
+Execute_XOR;
+isa::InstructionExecutor
+Execute_SRL;
+isa::InstructionExecutor
+Execute_SRA;
+isa::InstructionExecutor
+Execute_OR;
+isa::InstructionExecutor
+Execute_AND;
+isa::InstructionExecutor
+Execute_FENCE;
+isa::InstructionExecutor
 Execute_ECALL;
+isa::InstructionExecutor
+Execute_EBREAK;
 
 namespace {
 
 constexpr std::array ENCODINGS{
-    isa::Encoding{0u, {0xfe00707fu, 0x00000033u}, isa::InstructionFormat::R},
-    isa::Encoding{1u, {0x0000707fu, 0x00000013u}, isa::InstructionFormat::I},
-    isa::Encoding{2u, {0xffffffffu, 0x00000073u}, isa::InstructionFormat::I},
+    isa::Encoding{{0x0000007fu, 0x00000037u}, isa::InstructionFormat::U},
+    isa::Encoding{{0x0000007fu, 0x00000017u}, isa::InstructionFormat::U},
+    isa::Encoding{{0x0000007fu, 0x0000006fu}, isa::InstructionFormat::J},
+    isa::Encoding{{0x0000707fu, 0x00000067u}, isa::InstructionFormat::I},
+    isa::Encoding{{0x0000707fu, 0x00000063u}, isa::InstructionFormat::B},
+    isa::Encoding{{0x0000707fu, 0x00001063u}, isa::InstructionFormat::B},
+    isa::Encoding{{0x0000707fu, 0x00004063u}, isa::InstructionFormat::B},
+    isa::Encoding{{0x0000707fu, 0x00005063u}, isa::InstructionFormat::B},
+    isa::Encoding{{0x0000707fu, 0x00006063u}, isa::InstructionFormat::B},
+    isa::Encoding{{0x0000707fu, 0x00007063u}, isa::InstructionFormat::B},
+    isa::Encoding{{0x0000707fu, 0x00000003u}, isa::InstructionFormat::I},
+    isa::Encoding{{0x0000707fu, 0x00001003u}, isa::InstructionFormat::I},
+    isa::Encoding{{0x0000707fu, 0x00002003u}, isa::InstructionFormat::I},
+    isa::Encoding{{0x0000707fu, 0x00004003u}, isa::InstructionFormat::I},
+    isa::Encoding{{0x0000707fu, 0x00005003u}, isa::InstructionFormat::I},
+    isa::Encoding{{0x0000707fu, 0x00000023u}, isa::InstructionFormat::S},
+    isa::Encoding{{0x0000707fu, 0x00001023u}, isa::InstructionFormat::S},
+    isa::Encoding{{0x0000707fu, 0x00002023u}, isa::InstructionFormat::S},
+    isa::Encoding{{0x0000707fu, 0x00000013u}, isa::InstructionFormat::I},
+    isa::Encoding{{0x0000707fu, 0x00002013u}, isa::InstructionFormat::I},
+    isa::Encoding{{0x0000707fu, 0x00003013u}, isa::InstructionFormat::I},
+    isa::Encoding{{0x0000707fu, 0x00004013u}, isa::InstructionFormat::I},
+    isa::Encoding{{0x0000707fu, 0x00006013u}, isa::InstructionFormat::I},
+    isa::Encoding{{0x0000707fu, 0x00007013u}, isa::InstructionFormat::I},
+    isa::Encoding{{0xfe00707fu, 0x00001013u}, isa::InstructionFormat::I},
+    isa::Encoding{{0xfe00707fu, 0x00005013u}, isa::InstructionFormat::I},
+    isa::Encoding{{0xfe00707fu, 0x40005013u}, isa::InstructionFormat::I},
+    isa::Encoding{{0xfe00707fu, 0x00000033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x40000033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x00001033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x00002033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x00003033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x00004033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x00005033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x40005033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x00006033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x00007033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0x0000707fu, 0x0000000fu}, isa::InstructionFormat::I},
+    isa::Encoding{{0xffffffffu, 0x00000073u}, isa::InstructionFormat::I},
+    isa::Encoding{{0xffffffffu, 0x00100073u}, isa::InstructionFormat::I},
 };
 
 constexpr std::array EXECUTORS{
-    &Execute_ADD,
+    &Execute_LUI,
+    &Execute_AUIPC,
+    &Execute_JAL,
+    &Execute_JALR,
+    &Execute_BEQ,
+    &Execute_BNE,
+    &Execute_BLT,
+    &Execute_BGE,
+    &Execute_BLTU,
+    &Execute_BGEU,
+    &Execute_LB,
+    &Execute_LH,
+    &Execute_LW,
+    &Execute_LBU,
+    &Execute_LHU,
+    &Execute_SB,
+    &Execute_SH,
+    &Execute_SW,
     &Execute_ADDI,
+    &Execute_SLTI,
+    &Execute_SLTIU,
+    &Execute_XORI,
+    &Execute_ORI,
+    &Execute_ANDI,
+    &Execute_SLLI,
+    &Execute_SRLI,
+    &Execute_SRAI,
+    &Execute_ADD,
+    &Execute_SUB,
+    &Execute_SLL,
+    &Execute_SLT,
+    &Execute_SLTU,
+    &Execute_XOR,
+    &Execute_SRL,
+    &Execute_SRA,
+    &Execute_OR,
+    &Execute_AND,
+    &Execute_FENCE,
     &Execute_ECALL,
+    &Execute_EBREAK,
 };
 
 } // namespace

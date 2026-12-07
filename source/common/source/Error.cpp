@@ -66,6 +66,8 @@ to_string(const Error error) noexcept
         return "Overlapping instruction encodings";
     case Error::ExecutablePathReadFailed:
         return "Could not read the interpreter executable path";
+    case Error::GuestBreakpoint:
+        return "Guest breakpoint";
     }
 
     return "Unknown error";

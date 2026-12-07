@@ -12,7 +12,7 @@ Execute_MUL;
 namespace {
 
 constexpr std::array ENCODINGS{
-    isa::Encoding{0u, {0xfe00707fu, 0x02000033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x02000033u}, isa::InstructionFormat::R},
 };
 
 constexpr std::array EXECUTORS{

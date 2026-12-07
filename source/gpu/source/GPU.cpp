@@ -43,7 +43,7 @@ GPU::GPU(
 std::expected<int, error::Error>
 GPU::Run()
 {
-    GuestContext guest(g_registers_);
+    GuestContext guest(g_registers_, g_memory_);
     for (;;)
     {
         const auto g_pc = g_registers_.GetPC();
