@@ -22,13 +22,13 @@ FindSymbol(void* library, const char* name)
     if (const char* const detail = dlerror())
     {
         return rvv::error::ReportFailure(
-            "resolve plugin symbol", rvv::error::Error::PluginFactoryMissing, detail
+            rvv::error::Error::PluginFactoryMissing, detail
         );
     }
     if (!symbol)
     {
         return rvv::error::ReportFailure(
-            "resolve plugin symbol", rvv::error::Error::PluginFactoryMissing, name
+            rvv::error::Error::PluginFactoryMissing, name
         );
     }
     return symbol;
@@ -69,7 +69,7 @@ PluginManager::Load(const std::filesystem::path& path) try
     {
         const char* const detail = dlerror();
         return error::ReportFailure(
-            "open plugin library", error::Error::PluginLibraryOpenFailed, detail ? detail : ""
+            error::Error::PluginLibraryOpenFailed, detail ? detail : ""
         );
     }
 
@@ -101,7 +101,7 @@ catch (const std::length_error&)
 }
 catch (const std::filesystem::filesystem_error& failure)
 {
-    return error::ReportFailure("prepare plugin path", error::Error::PluginPathInvalid, failure.what());
+    return error::ReportFailure(error::Error::PluginPathInvalid, failure.what());
 }
 
 std::expected<void, error::Error>
@@ -144,7 +144,7 @@ PluginManager::LoadDirectory(const std::filesystem::path& directory) try
 catch (const std::filesystem::filesystem_error& failure)
 {
     return error::ReportFailure(
-        "scan plugin directory", error::Error::PluginDirectoryScanFailed, failure.what()
+        error::Error::PluginDirectoryScanFailed, failure.what()
     );
 }
 catch (const std::bad_alloc&)

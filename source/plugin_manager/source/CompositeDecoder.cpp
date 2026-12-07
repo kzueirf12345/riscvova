@@ -81,7 +81,6 @@ CompositeDecoder::ValidateEncodings() const try
                 if (conflict_it != end_it)
                 {
                     return error::ReportFailure(
-                        "compare instruction encodings",
                         error::Error::PluginEncodingsOverlap,
                         std::format(
                             "{}: {} and {}",

@@ -85,12 +85,18 @@ to_string(const Error error) noexcept
 
 std::unexpected<Error>
 ReportFailure(
-    const std::string_view operation, const Error code, const std::string_view detail
+    const Error code, const std::string_view detail, const std::source_location location
 ) noexcept
 {
     try
     {
-        std::cerr << "Can't " << operation << ". Error: " << to_string(code);
+        auto file = std::string_view(location.file_name());
+        if (const auto slash = file.find_last_of("/\\"); slash != std::string_view::npos)
+        {
+            file.remove_prefix(slash + 1);
+        }
+        std::cerr << "Can't " << location.function_name() << " [" << file << ':' << location.line()
+                  << "]. Error: " << to_string(code);
         if (!detail.empty())
         {
             std::cerr << ": " << detail;

@@ -30,11 +30,11 @@ LoadPlugins(rvv::plugins::PluginManager& manager, const std::filesystem::path& d
 
 } // namespace
 
-#define RVV_MAIN_CHECK_(result, expression, ...)                                                    \
+#define RVV_MAIN_CHECK_(result, expression, ...)                                                   \
     const auto result = (expression);                                                              \
     if (!(result))                                                                                 \
     {                                                                                              \
-        ::rvv::error::ReportFailure(#expression, (result).error());                                \
+        ::rvv::error::ReportFailure((result).error());                                             \
         __VA_OPT__({ __VA_ARGS__ })                                                                \
         return EXIT_FAILURE;                                                                       \
     }
@@ -112,7 +112,7 @@ ResolvePluginDirectory()
     if (error)
     {
         return rvv::error::ReportFailure(
-            "locate the interpreter executable", rvv::error::Error::ExecutablePathReadFailed, error.message()
+            rvv::error::Error::ExecutablePathReadFailed, error.message()
         );
     }
     return executable.parent_path() / "plugins";
