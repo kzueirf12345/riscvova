@@ -8,7 +8,7 @@ risc-v интерпретатор
 $ cd /path/to/riscvova
 $ cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
 $ cmake --build build -j$(nproc)    
-$ ./build/riscvova
+$ ./build/riscvova --help
 ```
 
 ## Описание
