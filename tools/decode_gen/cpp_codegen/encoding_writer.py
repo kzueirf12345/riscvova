@@ -10,14 +10,13 @@ class CppEncodingWriter:
     @staticmethod
     def write(instructions: Iterable[Instruction]) -> str:
         entries = []
-        for index, instruction in enumerate(instructions):
+        for instruction in instructions:
             if instruction.format not in INSTRUCTION_FORMATS:
                 raise ValueError(
                     f"{instruction.name}: unknown instruction format {instruction.format!r}"
                 )
             entries.append(
-                f"    isa::Encoding{{{index}u, "
-                f"{{{instruction.mask:#010x}u, {instruction.match:#010x}u}}, "
+                f"    isa::Encoding{{{{{instruction.mask:#010x}u, {instruction.match:#010x}u}}, "
                 f"isa::InstructionFormat::{instruction.format}}},"
             )
 

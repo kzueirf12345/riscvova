@@ -20,8 +20,6 @@ struct MaskMatch {
 };
 
 struct Encoding {
-    // IDs are local to the plugin.
-    std::uint32_t id;
     MaskMatch mask_match;
     InstructionFormat format;
 };
