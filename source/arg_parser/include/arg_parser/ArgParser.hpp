@@ -3,6 +3,7 @@
 #include <expected>
 #include <iosfwd>
 #include <string>
+#include <vector>
 
 #include <common/Error.hpp>
 
@@ -11,8 +12,7 @@ namespace rvv::cli {
 class ArgParser {
 public:
     struct Arguments {
-        std::string elf_path;
-        std::string g_arguments;
+        std::vector<std::string> g_argv;
     };
 
     static std::expected<Arguments, error::Error>

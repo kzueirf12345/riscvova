@@ -2,6 +2,8 @@
 
 #include <expected>
 #include <optional>
+#include <span>
+#include <string>
 
 #include <common/Config.hpp>
 #include <common/Error.hpp>
@@ -25,6 +27,9 @@ class GPU {
 public:
     GPU(gmemory::GMemory& g_memory, gmemory::GRegisters& g_registers,
         const isa::IInstructionDecoder& decoder) noexcept;
+
+    [[nodiscard]] std::expected<void, error::Error>
+    Prepare(std::span<const std::string> g_argv);
 
     [[nodiscard]] std::expected<int, error::Error>
     Run();

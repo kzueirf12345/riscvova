@@ -8,6 +8,7 @@ target_include_directories(gpu_guest_context PUBLIC
 
 add_library(gpu STATIC
     source/GPU.cpp
+    source/PrepareGuestStack.cpp
     source/system_calls/ISystemCall.cpp
     source/system_calls/SystemCallHandler.cpp
     source/system_calls/implementations/ExitSystemCall.cpp

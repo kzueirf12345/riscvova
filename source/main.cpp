@@ -54,34 +54,31 @@ main(const int argc, char** const argv)
         rvv::cli::ArgParser::parse(argc, argv),
         rvv::cli::ArgParser::printHelp(std::cerr, program);
     );
-    const auto& arg = args_exp.value();
+    const auto& g_argv = args_exp->g_argv;
+    const auto& elf_path = g_argv.front();
 
     rvv::plugins::PluginManager plugins;
     rvv::gmemory::GMemory g_memory;
     RVV_MAIN_CHECK_(memory_initialized, g_memory.Init());
 
     RVV_MAIN_CHECK_(g_entry_exp,
-        LoadElf(arg.elf_path, g_memory),
-        std::cerr << "ELF: " << arg.elf_path << '\n';
+        LoadElf(elf_path, g_memory),
+        std::cerr << "ELF: " << elf_path << '\n';
     );
 
     rvv::gmemory::GRegisters g_registers;
     g_registers.SetPC(*g_entry_exp);
 
-    const auto g_stack = g_memory.GetStack();
-    RVV_MAIN_CHECK_(stack_pointer_set,
-        g_registers.Write(rvv::config::G_STACK_POINTER_REGISTER_INDEX, g_stack.Top())
-    );
-
     RVV_MAIN_CHECK_(plugin_dir,  ResolvePluginDirectory());
     RVV_MAIN_CHECK_(loaded,      LoadPlugins(plugins, *plugin_dir));
 
     rvv::execution::GPU gpu(g_memory, g_registers, *plugins.GetDecoder());
-    
+    RVV_MAIN_CHECK_(prepared, gpu.Prepare(g_argv));
+
     RVV_MAIN_CHECK_(result,
         gpu.Run(),
         std::cerr 
-            << "ELF: " << arg.elf_path
+            << "ELF: " << elf_path
             << " (PC 0x" << std::hex << g_registers.GetPC() << ")"
         << "\n";
     );

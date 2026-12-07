@@ -36,6 +36,7 @@ enum class Error {
     ExecutablePathReadFailed,
     GuestBreakpoint,
     GMemoryStackReserved,
+    GuestStackArgumentsTooLarge,
 };
 
 [[nodiscard]] std::string_view

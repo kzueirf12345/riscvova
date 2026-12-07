@@ -70,6 +70,8 @@ to_string(const Error error) noexcept
         return "Guest breakpoint";
     case Error::GMemoryStackReserved:
         return "Guest memory range is reserved for the stack";
+    case Error::GuestStackArgumentsTooLarge:
+        return "Guest arguments exceed the initial stack capacity";
     }
 
     return "Unknown error";
