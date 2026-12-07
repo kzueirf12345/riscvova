@@ -2,11 +2,7 @@ import re
 from collections.abc import Sequence
 
 from ..instruction import Instruction
-from ..tree import DecisionTree
-from .decode_writer import CppDecodeWriter
-from .encoding_writer import CppEncodingWriter
-from .header_writer import CppHeaderWriter
-from .instruction_id_writer import CppInstructionIdWriter
+from .plugin_writer import CppPluginWriter
 
 
 def __identifier__(value: str) -> str:
@@ -19,41 +15,27 @@ def __identifier__(value: str) -> str:
 
 
 class CppCodeGenerator:
-    STANDARD_HEADERS = ("<array>", "<cstdint>", "<optional>")
-    COMMON_HEADER = "decoder_common.hpp"
-
     @classmethod
     def emit(
         cls,
         extension: str,
         instructions: Sequence[Instruction],
-        tree: DecisionTree,
-        *,
-        common_header: str = COMMON_HEADER,
     ) -> str:
-        namespace = f"rvv::isa::decoder_{__identifier__(extension.lower())}"
-        instruction_ids = cls.__make_instruction_ids__(instructions)
+        namespace = f"rvv::extensions::{__identifier__(extension.lower())}"
+        executor_names = cls.__make_executor_names__(instructions)
 
-        header_writer = CppHeaderWriter(namespace)
-        sections = (
-            header_writer.start(*cls.STANDARD_HEADERS, f'"{common_header}"'),
-            CppInstructionIdWriter.write(instruction_ids.values()),
-            CppEncodingWriter.write(instruction_ids),
-            CppDecodeWriter(instruction_ids).write(tree),
-            header_writer.end(),
-        )
-        return "\n\n".join(sections) + "\n"
+        return CppPluginWriter(namespace, executor_names).write()
 
     @staticmethod
-    def __make_instruction_ids__(
+    def __make_executor_names__(
         instructions: Sequence[Instruction],
     ) -> dict[Instruction, str]:
-        instruction_ids: dict[Instruction, str] = {}
+        executor_names: dict[Instruction, str] = {}
         names: set[str] = set()
         for instruction in instructions:
             name = __identifier__(instruction.name.upper())
             if name in names:
-                raise ValueError(f"{instruction.name}: duplicate C++ instruction ID {name}")
+                raise ValueError(f"{instruction.name}: duplicate C++ executor name Execute_{name}")
             names.add(name)
-            instruction_ids[instruction] = name
-        return instruction_ids
+            executor_names[instruction] = name
+        return executor_names

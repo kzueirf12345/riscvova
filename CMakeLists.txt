@@ -38,6 +38,7 @@ add_subdirectory(source/extension_tools)
 add_subdirectory(source/gpu)
 add_subdirectory(source/elf_parser)
 add_subdirectory(source/elf_loader)
+add_subdirectory(extensions)
 
 add_executable(${CMAKE_PROJECT_NAME}
     source/main.cpp

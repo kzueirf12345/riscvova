@@ -1,4 +1,4 @@
-"""C++ header generation for instruction decoders."""
+"""C++ source generation for instruction plugins."""
 
 from .generator import CppCodeGenerator
 
