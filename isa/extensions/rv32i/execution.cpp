@@ -9,7 +9,7 @@ isa::ExecutionResult
 Execute_LUI(const config::InstructionRaw raw, execution::GuestContext& guest)
 {
     const extension_tools::GInstruction g_instruction(raw);
-    RVV_RETURN_IF_ERROR(guest.WriteRegister(g_instruction.Rd(), g_instruction.ImmediateU()));
+    RVV_RETURN_IF_ERROR(guest.WriteIntegerRegister(g_instruction.Rd(), g_instruction.ImmediateU()));
     return isa::ContinueAction{};
 }
 
@@ -18,7 +18,7 @@ Execute_AUIPC(const config::InstructionRaw raw, execution::GuestContext& guest)
 {
     const extension_tools::GInstruction g_instruction(raw);
     const auto g_value = guest.GetPC() + g_instruction.ImmediateU();
-    RVV_RETURN_IF_ERROR(guest.WriteRegister(g_instruction.Rd(), g_value));
+    RVV_RETURN_IF_ERROR(guest.WriteIntegerRegister(g_instruction.Rd(), g_value));
     return isa::ContinueAction{};
 }
 

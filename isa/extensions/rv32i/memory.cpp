@@ -18,7 +18,7 @@ template <typename Value>
 isa::ExecutionResult
 Load(const GInstruction& g_instruction, execution::GuestContext& guest)
 {
-    RVV_ASSIGN_OR_RETURN(const auto g_base, guest.ReadRegister(g_instruction.Rs1()));
+    RVV_ASSIGN_OR_RETURN(const auto g_base, guest.ReadIntegerRegister(g_instruction.Rs1()));
     const auto g_address = g_base + static_cast<GAddress>(g_instruction.ImmediateI());
 
     std::array<std::byte, sizeof(Value)> g_bytes{};
@@ -31,7 +31,7 @@ Load(const GInstruction& g_instruction, execution::GuestContext& guest)
     }
 
     const auto g_value = static_cast<GRegisterValue>(static_cast<Value>(g_bits));
-    RVV_RETURN_IF_ERROR(guest.WriteRegister(g_instruction.Rd(), g_value));
+    RVV_RETURN_IF_ERROR(guest.WriteIntegerRegister(g_instruction.Rd(), g_value));
     return isa::ContinueAction{};
 }
 
@@ -39,8 +39,8 @@ template <std::size_t Size>
 isa::ExecutionResult
 Store(const GInstruction& g_instruction, execution::GuestContext& guest)
 {
-    RVV_ASSIGN_OR_RETURN(const auto g_base, guest.ReadRegister(g_instruction.Rs1()));
-    RVV_ASSIGN_OR_RETURN(const auto g_value, guest.ReadRegister(g_instruction.Rs2()));
+    RVV_ASSIGN_OR_RETURN(const auto g_base, guest.ReadIntegerRegister(g_instruction.Rs1()));
+    RVV_ASSIGN_OR_RETURN(const auto g_value, guest.ReadIntegerRegister(g_instruction.Rs2()));
     const auto g_address = g_base + static_cast<GAddress>(g_instruction.ImmediateS());
 
     std::array<std::byte, Size> g_bytes{};

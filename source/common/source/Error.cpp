@@ -72,6 +72,12 @@ to_string(const Error error) noexcept
         return "Guest memory range is reserved for the stack";
     case Error::GuestStackArgumentsTooLarge:
         return "Guest arguments exceed the initial stack capacity";
+    case Error::UnsupportedCSR:
+        return "Unsupported guest CSR";
+    case Error::UnsupportedFloatRoundingMode:
+        return "Unsupported guest floating-point rounding mode";
+    case Error::HostFloatEnvironmentUnavailable:
+        return "Could not configure the host floating-point environment";
     }
 
     return "Unknown error";

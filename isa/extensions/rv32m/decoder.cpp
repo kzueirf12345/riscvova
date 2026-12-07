@@ -8,15 +8,43 @@ namespace rvv::extensions::rv32m {
 
 isa::InstructionExecutor
 Execute_MUL;
+isa::InstructionExecutor
+Execute_MULH;
+isa::InstructionExecutor
+Execute_MULHSU;
+isa::InstructionExecutor
+Execute_MULHU;
+isa::InstructionExecutor
+Execute_DIV;
+isa::InstructionExecutor
+Execute_DIVU;
+isa::InstructionExecutor
+Execute_REM;
+isa::InstructionExecutor
+Execute_REMU;
 
 namespace {
 
 constexpr std::array ENCODINGS{
     isa::Encoding{{0xfe00707fu, 0x02000033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x02001033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x02002033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x02003033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x02004033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x02005033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x02006033u}, isa::InstructionFormat::R},
+    isa::Encoding{{0xfe00707fu, 0x02007033u}, isa::InstructionFormat::R},
 };
 
 constexpr std::array EXECUTORS{
     &Execute_MUL,
+    &Execute_MULH,
+    &Execute_MULHSU,
+    &Execute_MULHU,
+    &Execute_DIV,
+    &Execute_DIVU,
+    &Execute_REM,
+    &Execute_REMU,
 };
 
 } // namespace

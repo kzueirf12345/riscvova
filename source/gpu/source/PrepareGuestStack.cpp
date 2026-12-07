@@ -125,7 +125,7 @@ sp + 24   "hi\0"            3 byte
     RVV_ASSIGN_OR_RETURN(const auto g_sp, AlignStackPointer(g_stack, sizes.frame_size));
     RVV_RETURN_IF_ERROR(LoadStackFrame(g_stack, g_sp, g_argv, sizes));
 
-    return g_registers_.Write(config::G_STACK_POINTER_REGISTER_INDEX, g_sp);
+    return g_registers_.WriteInteger(config::G_STACK_POINTER_REGISTER_INDEX, g_sp);
 }
 
 } // namespace rvv::execution

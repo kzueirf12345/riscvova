@@ -18,17 +18,45 @@ GuestContext::GetPC() const noexcept
 }
 
 std::expected<config::GRegisterValue, error::Error>
-GuestContext::ReadRegister(const std::size_t g_index) const noexcept
+GuestContext::ReadIntegerRegister(const std::size_t g_index) const noexcept
 {
-    return g_registers_.Read(g_index);
+    return g_registers_.ReadInteger(g_index);
 }
 
 std::expected<void, error::Error>
-GuestContext::WriteRegister(
+GuestContext::WriteIntegerRegister(
     const std::size_t g_index, const config::GRegisterValue g_value
 ) noexcept
 {
-    return g_registers_.Write(g_index, g_value);
+    return g_registers_.WriteInteger(g_index, g_value);
+}
+
+std::expected<config::GRegisterValue, error::Error>
+GuestContext::ReadFloatRegister(const std::size_t g_index) const noexcept
+{
+    return g_registers_.ReadFloat(g_index);
+}
+
+std::expected<void, error::Error>
+GuestContext::WriteFloatRegister(
+    const std::size_t g_index, const config::GRegisterValue g_bits
+) noexcept
+{
+    return g_registers_.WriteFloat(g_index, g_bits);
+}
+
+std::expected<config::GRegisterValue, error::Error>
+GuestContext::ReadCSR(const std::uint32_t g_address) const noexcept
+{
+    return g_registers_.ReadCSR(g_address);
+}
+
+std::expected<void, error::Error>
+GuestContext::WriteCSR(
+    const std::uint32_t g_address, const config::GRegisterValue g_value
+) noexcept
+{
+    return g_registers_.WriteCSR(g_address, g_value);
 }
 
 std::expected<void, error::Error>

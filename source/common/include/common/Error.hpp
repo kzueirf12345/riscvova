@@ -37,6 +37,9 @@ enum class Error {
     GuestBreakpoint,
     GMemoryStackReserved,
     GuestStackArgumentsTooLarge,
+    UnsupportedCSR,
+    UnsupportedFloatRoundingMode,
+    HostFloatEnvironmentUnavailable,
 };
 
 [[nodiscard]] std::string_view

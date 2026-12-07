@@ -3,7 +3,7 @@
 namespace rvv::gmemory {
 
 std::expected<config::GRegisterValue, error::Error>
-GRegisters::Read(const std::size_t g_index) const noexcept
+GRegisters::ReadInteger(const std::size_t g_index) const noexcept
 {
     if (g_index >= g_values_.size())
     {
@@ -13,7 +13,7 @@ GRegisters::Read(const std::size_t g_index) const noexcept
 }
 
 std::expected<void, error::Error>
-GRegisters::Write(const std::size_t g_index, const config::GRegisterValue g_value) noexcept
+GRegisters::WriteInteger(const std::size_t g_index, const config::GRegisterValue g_value) noexcept
 {
     if (g_index >= g_values_.size())
     {

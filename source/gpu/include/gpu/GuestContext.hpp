@@ -22,10 +22,22 @@ public:
     GetPC() const noexcept;
 
     [[nodiscard]] std::expected<config::GRegisterValue, error::Error>
-    ReadRegister(std::size_t g_index) const noexcept;
+    ReadIntegerRegister(std::size_t g_index) const noexcept;
 
     [[nodiscard]] std::expected<void, error::Error>
-    WriteRegister(std::size_t g_index, config::GRegisterValue g_value) noexcept;
+    WriteIntegerRegister(std::size_t g_index, config::GRegisterValue g_value) noexcept;
+
+    [[nodiscard]] std::expected<config::GRegisterValue, error::Error>
+    ReadFloatRegister(std::size_t g_index) const noexcept;
+
+    [[nodiscard]] std::expected<void, error::Error>
+    WriteFloatRegister(std::size_t g_index, config::GRegisterValue g_bits) noexcept;
+
+    [[nodiscard]] std::expected<config::GRegisterValue, error::Error>
+    ReadCSR(std::uint32_t g_address) const noexcept;
+
+    [[nodiscard]] std::expected<void, error::Error>
+    WriteCSR(std::uint32_t g_address, config::GRegisterValue g_value) noexcept;
 
     [[nodiscard]] std::expected<void, error::Error>
     ReadMemory(config::GAddress g_address, std::span<std::byte> destination) const;

@@ -2,6 +2,7 @@ add_library(g_memory STATIC
     source/GMemory.cpp
     source/GPointer.cpp
     source/GRegisters.cpp
+    source/GFloatRegisters.cpp
     source/GStack.cpp
 )
 

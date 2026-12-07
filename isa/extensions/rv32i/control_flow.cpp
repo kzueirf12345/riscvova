@@ -22,7 +22,7 @@ JumpAndLink(const GInstruction& g_instruction, execution::GuestContext& guest, c
         return std::unexpected(error::Error::GInstructionAddressInvalid);
     }
 
-    RVV_RETURN_IF_ERROR(guest.WriteRegister(g_instruction.Rd(), guest.GetPC() + INSTRUCTION_SIZE));
+    RVV_RETURN_IF_ERROR(guest.WriteIntegerRegister(g_instruction.Rd(), guest.GetPC() + INSTRUCTION_SIZE));
     return isa::JumpAction{g_target};
 }
 
@@ -30,8 +30,8 @@ template <typename Condition>
 isa::ExecutionResult
 Branch(const GInstruction& g_instruction, execution::GuestContext& guest, const Condition condition)
 {
-    RVV_ASSIGN_OR_RETURN(const auto g_lhs, guest.ReadRegister(g_instruction.Rs1()));
-    RVV_ASSIGN_OR_RETURN(const auto g_rhs, guest.ReadRegister(g_instruction.Rs2()));
+    RVV_ASSIGN_OR_RETURN(const auto g_lhs, guest.ReadIntegerRegister(g_instruction.Rs1()));
+    RVV_ASSIGN_OR_RETURN(const auto g_rhs, guest.ReadIntegerRegister(g_instruction.Rs2()));
 
     if (condition(g_lhs, g_rhs))
     {
@@ -54,7 +54,7 @@ isa::ExecutionResult
 Execute_JALR(const config::InstructionRaw raw, execution::GuestContext& guest)
 {
     const GInstruction g_instruction(raw);
-    RVV_ASSIGN_OR_RETURN(const auto g_base, guest.ReadRegister(g_instruction.Rs1()));
+    RVV_ASSIGN_OR_RETURN(const auto g_base, guest.ReadIntegerRegister(g_instruction.Rs1()));
     const auto g_target = (g_base + static_cast<GAddress>(g_instruction.ImmediateI())) & ~GAddress{1};
     return JumpAndLink(g_instruction, guest, g_target);
 }

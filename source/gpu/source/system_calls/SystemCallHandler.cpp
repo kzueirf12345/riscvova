@@ -21,7 +21,7 @@ constexpr const ISystemCall* SYSTEM_CALLS[] = {&READ_SYSTEM_CALL, &WRITE_SYSTEM_
 std::expected<SystemCallResult, error::Error>
 SystemCallHandler::Handle(gmemory::GMemory& g_memory, gmemory::GRegisters& g_registers)
 {
-    RVV_ASSIGN_OR_RETURN(const auto g_syscall, g_registers.Read(G_SYSCALL_NUMBER_REGISTER_INDEX));
+    RVV_ASSIGN_OR_RETURN(const auto g_syscall, g_registers.ReadInteger(G_SYSCALL_NUMBER_REGISTER_INDEX));
 
     const auto number = static_cast<SystemCallNumber>(g_syscall);
     for (const auto* const syscall : SYSTEM_CALLS)

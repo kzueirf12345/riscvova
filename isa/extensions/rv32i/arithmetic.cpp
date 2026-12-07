@@ -1,15 +1,14 @@
 #include <cstdint>
 #include <functional>
 
-#include <common/ErrorHandling.hpp>
-#include <extension_tools/GInstruction.hpp>
-#include <gpu/GuestContext.hpp>
-#include <isa/plugin/InstructionExecution.hpp>
+#include <extension_tools/IntegerExecution.hpp>
 
 namespace rvv::extensions::rv32i {
 namespace {
 
 using config::GRegisterValue;
+using extension_tools::ExecuteImmediate;
+using extension_tools::ExecuteRegister;
 using extension_tools::GInstruction;
 
 constexpr GRegisterValue SHIFT_MASK = 0x1f;
@@ -30,28 +29,6 @@ ShiftRightLogical(const GRegisterValue g_value, const GRegisterValue g_count)
 ShiftRightArithmetic(const GRegisterValue g_value, const GRegisterValue g_count)
 {
     return static_cast<GRegisterValue>(static_cast<std::int32_t>(g_value) >> (g_count & SHIFT_MASK));
-}
-
-template <typename Operation>
-isa::ExecutionResult
-ExecuteRegister(const GInstruction& g_instruction, execution::GuestContext& guest, const Operation operation)
-{
-    RVV_ASSIGN_OR_RETURN(const auto g_lhs, guest.ReadRegister(g_instruction.Rs1()));
-    RVV_ASSIGN_OR_RETURN(const auto g_rhs, guest.ReadRegister(g_instruction.Rs2()));
-
-    RVV_RETURN_IF_ERROR(guest.WriteRegister(g_instruction.Rd(), operation(g_lhs, g_rhs)));
-    return isa::ContinueAction{};
-}
-
-template <auto Immediate = &GInstruction::ImmediateI, typename Operation>
-isa::ExecutionResult
-ExecuteImmediate(const GInstruction& g_instruction, execution::GuestContext& guest, const Operation operation)
-{
-    RVV_ASSIGN_OR_RETURN(const auto g_lhs, guest.ReadRegister(g_instruction.Rs1()));
-    const auto g_rhs = static_cast<GRegisterValue>((g_instruction.*Immediate)());
-
-    RVV_RETURN_IF_ERROR(guest.WriteRegister(g_instruction.Rd(), operation(g_lhs, g_rhs)));
-    return isa::ContinueAction{};
 }
 
 } // namespace
